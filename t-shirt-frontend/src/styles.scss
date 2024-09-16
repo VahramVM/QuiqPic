@@ -26,6 +26,16 @@ body {
  resize: block
 }
 
+::-moz-selection { /* Code for Firefox */
+  color: white;
+  background: #212121;
+}
+
+::selection {
+  color: white;
+  background: #212121;
+}
+
 html {
     box-sizing: border-box;
 }
@@ -33,7 +43,22 @@ html {
     box-sizing: inherit;
 }
 
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+app-home-page {
+  overflow-y: scroll;
+}
+
 app-login-page {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+app-register-page {
   width: 100%;
   display: flex;
   align-items: center;
