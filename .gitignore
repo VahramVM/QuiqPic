@@ -1,5 +1,8 @@
-
 node_modules
-config/keys.dev.js
-client/etc
-
+.env
+data/
+uploads/orders/*
+!uploads/orders/.gitkeep
+uploads/user/*
+!uploads/user/.gitkeep
+.DS_Store

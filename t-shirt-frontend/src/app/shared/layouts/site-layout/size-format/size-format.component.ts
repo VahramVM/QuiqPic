@@ -1,5 +1,4 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
-import { nextTick } from 'process';
 import { DataService } from '../../servises/data.service';
 import { SiteLayoutComponent } from '../site-layout.component';
 
@@ -7,6 +6,7 @@ declare const fabric: any;
 
 
 @Component({
+  standalone: false,
   selector: 'app-size-format',
   templateUrl: './size-format.component.html',
   styleUrls: ['./size-format.component.scss']

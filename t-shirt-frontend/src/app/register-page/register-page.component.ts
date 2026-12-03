@@ -7,6 +7,7 @@ import { Material } from '../shared/classes/material.service';
 
 
 @Component({
+  standalone: false,
   selector: 'app-register-page',
   templateUrl: './register-page.component.html',
   styleUrls: ['./register-page.component.scss']
@@ -43,9 +44,7 @@ export class RegisterPageComponent implements OnInit {
         })
       },
       error => {
-        console.log(error.error.Message),
-        alert(error.error.Message)
-        Material.mat(error.error.Message)
+        Material.mat((error.error?.message || "Ошибка регистрации"))
         this.form.enable()
       }
 

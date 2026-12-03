@@ -1,39 +1,122 @@
-<div class="row">
-    <svg class="col s12 m10 l6 xl12 offset-s0 offset-m2 offset-l3 offset-xl0"
-        style="position: absolute; top: 65px; left: -10%;" xmlns="http://www.w3.org/2000/svg"
-        xmlns:xlink="http://www.w3.org/1999/xlink" width="85%" height="85%" viewBox="0 0 50 50">
-        <image [attr.xlink:href]="imageSrc" x="0" y="0" height="100%" width="100%" />
-    </svg>
-
-
-    <div class="col s12 m10 l6 xl12 offset-s0 offset-m2 offset-l3 offset-xl7" style="position: absolute; top: 65px">
-        <ul>
-            <li>{{props.productTypeName}}</li>
-            <li>{{props.brendName}}</li>
-            <li> 
-                <div style="float:left; top: 1%;  margin-top: 0.5%; margin-right: 1%">
-                    {{props.productColor === '' ? colorDefoult : props.productColor}}
-                </div> 
-                <div class="card-panel" role="option"
-                    [style.background]="props.productColor === '' ? colorDefoult : props.productColor" >
-                </div>
-            </li>
-            <li>
-                <!-- <div class="card-content grey lighten-4" style="width: 15%;">
-
-                <div  style=" top: 1%;  margin-top: 0.5%;">
-                    <label style="display: inline-block; margin-right: 8%;" *ngFor="let size of props.productSize | keyvalue:ret; let i = index;">
-                        <input [disabled]="size.value" type="radio" name="test" value="big">
-                        <div style=" font-size: 120%; text-align: center; width: 120%; ">
-                            <b> {{size.key}} </b>
-                        </div>
-                    </label>
-                </div>
-                
-                </div> -->
-                {{props.productSize}}
-            </li>
-
-        </ul>
+<div class="shop-page">
+  @if (!hasDesign) {
+    <div class="card-panel center-align empty">
+      <i class="material-icons large teal-text">brush</i>
+      <h5>Сначала создайте дизайн</h5>
+      <p>Выберите изделие и картинку в редакторе, затем нажмите «Заказать».</p>
+      <a routerLink="/main" class="btn teal">Открыть редактор</a>
     </div>
+  } @else {
+    <h4 class="page-title">Оформление заказа</h4>
+    <div class="row">
+      <div class="col s12 m5">
+        <div class="card">
+          <div class="card-image mockup"><img [src]="imageSrc" alt="Ваш дизайн"></div>
+          <div class="card-content">
+            <p><b>{{ productName }}</b> @if (brandName) { · {{ brandName }} }</p>
+            <p class="color-line">Цвет: <span class="swatch" [style.background]="color"></span> {{ color }}</p>
+            <a routerLink="/main" class="btn-flat teal-text"><i class="material-icons left">edit</i>Изменить дизайн</a>
+          </div>
+        </div>
+      </div>
+
+      <form class="col s12 m7" [formGroup]="form" (ngSubmit)="submit()">
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title">Параметры</span>
+            <div class="row mb0">
+              <div class="col s6 m4">
+                <label>Размер</label>
+                <select class="browser-default" formControlName="size">
+                  @for (s of sizes; track s) { <option [value]="s">{{ s }}</option> }
+                </select>
+              </div>
+              <div class="col s6 m4">
+                <label>Формат печати</label>
+                <select class="browser-default" formControlName="format">
+                  @for (f of config?.formats ?? []; track f.format) {
+                    <option [value]="f.format">{{ f.format }} (+{{ f.formatPrise | money: config?.currencySymbol }})</option>
+                  }
+                </select>
+              </div>
+              <div class="col s12 m4">
+                <label>Количество</label>
+                <input type="number" min="1" max="50" formControlName="qty">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title">Доставка</span>
+            <div class="row mb0">
+              <div class="input-field col s12 m6">
+                <input id="name" formControlName="name" [class.invalid]="invalid('name')" autocomplete="name">
+                <label for="name" [class.active]="form.value.name">Имя и фамилия *</label>
+              </div>
+              <div class="input-field col s12 m6">
+                <input id="phone" type="tel" formControlName="phone" [class.invalid]="invalid('phone')" autocomplete="tel">
+                <label for="phone" [class.active]="form.value.phone">Телефон *</label>
+              </div>
+              <div class="input-field col s12 m6">
+                <input id="email" type="email" formControlName="email" [class.invalid]="invalid('email')" autocomplete="email">
+                <label for="email" [class.active]="form.value.email">Email *</label>
+              </div>
+              <div class="input-field col s12 m6">
+                <input id="city" formControlName="city" [class.invalid]="invalid('city')" autocomplete="address-level2">
+                <label for="city" [class.active]="form.value.city">Город *</label>
+              </div>
+              <div class="input-field col s12">
+                <input id="address" formControlName="address" [class.invalid]="invalid('address')" autocomplete="street-address">
+                <label for="address" [class.active]="form.value.address">Адрес *</label>
+              </div>
+              <div class="input-field col s12">
+                <textarea id="comment" class="materialize-textarea" formControlName="comment"></textarea>
+                <label for="comment" [class.active]="form.value.comment">Комментарий к заказу</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-content">
+            <span class="card-title">Оплата</span>
+            <p>
+              <label>
+                <input name="paymentMethod" type="radio" value="card" formControlName="paymentMethod">
+                <span>Картой онлайн @if (config?.paymentMode === 'demo') { <span class="demo-badge">демо</span> }</span>
+              </label>
+            </p>
+            <p>
+              <label>
+                <input name="paymentMethod" type="radio" value="cash" formControlName="paymentMethod">
+                <span>При получении</span>
+              </label>
+            </p>
+
+            <div class="summary">
+              @if (quote) {
+                <div><span>Футболка с печатью × {{ quote.qty }}</span><span>{{ quote.subtotal | money: config?.currencySymbol }}</span></div>
+                <div><span>Доставка</span><span>{{ quote.shipping ? (quote.shipping | money: config?.currencySymbol) : 'бесплатно' }}</span></div>
+                <div class="total"><span>Итого</span><span>{{ quote.total | money: config?.currencySymbol }}</span></div>
+                @if (config?.freeShippingFrom && quote.shipping) {
+                  <small class="grey-text">Бесплатная доставка от {{ config!.freeShippingFrom | money: config?.currencySymbol }}</small>
+                }
+              } @else if (quoteError) {
+                <p class="red-text">{{ quoteError }}</p>
+              } @else {
+                <p class="grey-text">Считаем стоимость…</p>
+              }
+            </div>
+          </div>
+          <div class="card-action">
+            <button class="btn-large teal waves-effect full" type="submit" [disabled]="sending || !quote">
+              {{ sending ? 'Отправляем…' : (form.value.paymentMethod === 'card' ? 'Перейти к оплате' : 'Оформить заказ') }}
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  }
 </div>

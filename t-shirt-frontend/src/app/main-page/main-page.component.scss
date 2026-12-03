@@ -1,17 +1,19 @@
-
-.toolNav1{
-    top: 0px;
-    /* margin-left: 250px; */
-    /* margin-right: 0px; */
-    /* width: 400px; */
-    /* height: 20px; */
-    position: absolute;
-    z-index: 1;
-    /* width: 300px; */
+.toolNav1 {
+  top: 0px;
+  position: absolute;
+  z-index: 1;
+}
+.topbar {
+  height: 28px;
+  line-height: 28px;
+  .nav-wrapper { height: 28px; }
+  .links { height: 28px; margin: 0; }
+  .links li a {
+    height: 28px; line-height: 28px; padding: 0 10px; display: flex; align-items: center; gap: 4px;
+    color: #283593; font-size: .9rem; cursor: pointer;
   }
-
-
-  
-
-
-
+  .links li.active a { background: rgba(255, 255, 255, .35); }
+  .links i.material-icons { height: 28px; line-height: 28px; font-size: 20px; }
+  .back-link { display: inline-flex; align-items: center; gap: 4px; color: #283593; padding-left: 8px; cursor: pointer; }
+  .back-link i { height: 28px; line-height: 28px; }
+}

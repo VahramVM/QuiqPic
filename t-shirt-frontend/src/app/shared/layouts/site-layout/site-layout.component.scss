@@ -440,8 +440,9 @@ div.owl-item {
 //     transform: translateY(-50%);
 //     background: rgba(146, 180, 113, 0.288) !important;
 // }
-span {
-    font-size: 100px;    
+// Ограничено редактором: раньше правило было глобальным и увеличивало текст в верхнем меню
+app-site-layout span {
+    font-size: 100px;
     position: relative;
     top: -5px;
 }

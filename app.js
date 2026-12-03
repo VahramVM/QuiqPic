@@ -1,180 +1,52 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const bodyParser = require('body-parser');
-const passport = require('passport');
-const autheRotes = require('./routes/auth');
-const analyticsRotes = require('./routes/analytics');
-const categoryRoutes = require('./routes/category');
-const productRoutes = require('./routes/products');
-const productscolorRoutes = require('./routes/productscolor');
-const fontRotes = require('./routes/fonts');
-const keys = require('./config/keys');
-const path = require ('path');
-const app = express();
-const cors = require('cors');
-const morgan = require('morgan');
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+import fs from 'node:fs';
+import path from 'node:path';
+import { config } from './config/config.js';
+import './db/db.js';
+import authRoutes from './routes/auth.js';
+import catalogRoutes from './routes/catalog.js';
+import orderRoutes, { stripeWebhook } from './routes/orders.js';
+import adminRoutes from './routes/admin.js';
+import { optionalAuth } from './middleware/auth.js';
 
+export const app = express();
+app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' }, crossOriginEmbedderPolicy: false }));
+app.use(cors({ origin: config.corsOrigins.includes('*') ? true : config.corsOrigins }));
+if (process.env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
-mongoose.connect(keys.mongoURI, { useNewUrlParser: true, useUnifiedTopology: true })
-    .then(() => console.log('MongoDB Connected'))
-    .catch(error => console.log(error))
+// Вебхуку Stripe нужно "сырое" тело запроса — подключаем до express.json
+app.post('/api/payments/webhook', ...stripeWebhook);
+// Картинки дизайна из редактора приходят как data:URL — отсюда большой лимит
+app.use(express.json({ limit: '30mb' }));
 
-app.use(passport.initialize())
-require('./middleweare/passport')(passport)
+// Загруженные файлы. SVG отдаём в "песочнице", чтобы встроенные скрипты не выполнялись
+app.use('/uploads', express.static(config.uploadsDir, {
+  maxAge: '7d',
+  setHeaders: (res) => res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src data:; sandbox"),
+}));
 
-app.use(morgan('dev'));
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.use('/api/auth', authRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api', optionalAuth, catalogRoutes);
+app.use('/api', (_req, res) => res.status(404).json({ message: 'Не найдено' }));
 
-
-
-app.use(bodyParser.json({ limit: '15mb' }));
-app.use(bodyParser.urlencoded({ limit: '15mb', extended: true }))
-app.use(require('morgan')('dev'))
-app.use(require('cors')())
-// app.use(bodyParser.urlencoded({extended:true}));
-// app.use(bodyParser.json())
-
-app.use('/uploads', express.static('uploads'));
-app.use('/api/auth', autheRotes);
-app.use('/api/category', categoryRoutes);
-app.use('/api/product', productRoutes);
-app.use('/api/productcolor', productscolorRoutes);
-app.use('/api/font', fontRotes);
-app.use('/api/analytics', analyticsRotes);
-
-
-if (process.env.NODE_ENV === 'production') {
-    app.use('/', express.static(path.join(__dirname, 't-shirt-frontend', 'dist', 'client')))
-
-    app.get('*', (req, res) => {
-        res.sendFile(path.resolve(__dirname, 't-shirt-frontend', 'dist', 'client', 'index.html'))
-    })
+// Собранный Angular-клиент (npm run client:build) — сайт и API на одном адресе
+if (fs.existsSync(path.join(config.webDir, 'index.html'))) {
+  app.use(express.static(config.webDir, { index: false, maxAge: '1h' }));
+  app.get('/{*splat}', (_req, res) => res.sendFile(path.join(config.webDir, 'index.html')));
 }
 
-// app.use('/api/mail', analyticsRotes)
-
-// const express = require("express");
-// const cors = require("cors");
-// const bodyParser = require("body-parser");
-const nodemailer = require("nodemailer");
-const inlineBase64 = require('nodemailer-plugin-inline-base64');
-
-// const app = express();
-
-//configure the Express middleware to accept CORS requests and parse request body into JSON
-
-app.use(cors({ origin: "*" }));
-// app.use(cors({
-//     origin: 'http://localhost:4200'
-// }));
-
-// app.use(function (req, res, next) {
-
-//     // Website you wish to allow to connect
-//     res.setHeader('Access-Control-Allow-Origin', '*');
-
-//     // Request methods you wish to allow
-//     res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS, PUT, PATCH, DELETE');
-
-//     // Request headers you wish to allow
-//     res.setHeader('Access-Control-Allow-Headers', 'X-Requested-With,content-type');
-
-//     // Set to true if you need the website to include cookies in the requests sent
-//     // to the API (e.g. in case you use sessions)
-//     res.setHeader('Access-Control-Allow-Credentials', true);
-
-//     // Pass to next layer of middleware
-//     next();
-// });
-
-
-app.get('/main', (req, res) => {
-    res.json({name:'lolo'})
-    console.log(req.render('contact'));
-    res.send('Node');
+// Ошибки. Ответ { message } — так их читает Angular-клиент
+app.use((err, _req, res, _next) => {
+  let status = err.status || err.statusCode || 500;
+  if (err.code === 'LIMIT_FILE_SIZE') status = 413;
+  if (err.type === 'entity.too.large') status = 413;
+  if (status >= 500) console.error(err);
+  res.status(status).json({ success: false, message: status >= 500 ? 'Ошибка сервера, попробуйте позже' : err.message });
 });
-
-// app.use(function(err){
-//     console.error(err.stack);
-// });
-
-app.post('/sendmail', (req, res) => {
-    console.log('request came!');
-    sendMail(req.body, info => {
-        console.log(`The mail has been send and id is ${info.messageId}`);
-        res.sendStatus(info);
-    });
-})
-
-app.use(function (err) {
-    console.log(err.stack);
-})
-
-//start application server on port 3000
-// app.listen(3000, () => {
-//     console.log("The server started on port 3000");
-// });
-
-
-function sendMail(image) {
-
-    let transporter = nodemailer.createTransport({
-        host: 'smtp.gmail.com',
-        port: 587,
-        secure: false,
-        // requireTLS: true,
-        auth: {
-            user: 'vahram.keleshyan@gmail.com',
-            pass: 'lijgekdchpjuhovz'
-        },
-        tls: {
-            rejectUnauthorized: false
-        }
-    });
-    transporter.use('compile', inlineBase64({ cidPrefix: 'somePrefix_' }));
-
-
-    let mailOptions = {
-        from: 'vahram.keleshyan@gmail.com',
-        to: 'vakell85@gmail.com',
-        subject: 'Sending Email using Node.js',
-        forceEmbeddedImages: true,
-        html: '<p>Շնորհակալություն!!</p>',
-       
-        attachments: [{
-            // filename: 'image.png',
-
-            // path: 'https://images.squarespace-cdn.com/content/v1/5a5906400abd0406785519dd/1552662149940-G6MMFW3JC2J61UBPROJ5/ke17ZwdGBToddI8pDm48kLkXF2pIyv_F2eUT9F60jBl7gQa3H78H3Y0txjaiv_0fDoOvxcdMmMKkDsyUqMSsMWxHk725yiiHCCLfrh8O1z4YTzHvnKhyp6Da-NYroOW3ZGjoBKy3azqku80C789l0iyqMbMesKd95J-X4EagrgU9L3Sa3U8cogeb0tjXbfawd0urKshkc5MgdBeJmALQKw/baelen.jpg?format=1500w',
-           
-            //  filename: 'text1.png',
-
-            path: image.image,
-           
-            // encoding: 'base64' 
-        },
-
-        {
-            // path: __dirname + '/client/src/assets/img/Trafaret.png',
-            path: image.image1,
-
-        }
-        ],
-    };
-
-
-
-    let info = transporter.sendMail(mailOptions, function (error, info) {
-        if (error) {
-            console.log(error);
-        } else {
-            console.log('Email sent: ' + info.response);
-        }
-    });
-
-    callback(info)
-}
-
-
-
-module.exports = app
-
-

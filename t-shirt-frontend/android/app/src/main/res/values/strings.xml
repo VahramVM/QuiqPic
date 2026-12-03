@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">QuiqPic</string>
+    <string name="title_activity_main">QuiqPic</string>
+    <string name="package_name">am.quiqpic.app</string>
+    <string name="custom_url_scheme">am.quiqpic.app</string>
+</resources>

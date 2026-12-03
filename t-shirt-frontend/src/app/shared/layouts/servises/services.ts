@@ -2,68 +2,81 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { User } from '../../interface';
 import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators'
+import { tap } from 'rxjs/operators';
 
+export interface CurrentUser {
+  id: number;
+  email: string;
+  name: string;
+  phone: string;
+  role: 'user' | 'admin';
+}
 
 @Injectable({
-    providedIn: 'root'
+  providedIn: 'root'
 })
-
 export class AuthServices {
 
-    private token = null
+  private token: string | null = null;
+  public user: CurrentUser | null = null;
 
-    constructor(private http: HttpClient) { }
-
-
-    sendEmail(url, data) {
-        return this.http.post(url, data).subscribe(
-            data => {
-                let res:any = data;
-                console.log('scssessfuli');
-                
-            }
-        );
-    };
-
-    data() {
-        return this.http.get('api/category').pipe(        
-        )   
+  constructor(private http: HttpClient) {
+    // Восстанавливаем вход после перезагрузки страницы
+    this.token = localStorage.getItem('auth-token');
+    try {
+      this.user = JSON.parse(localStorage.getItem('auth-user') || 'null');
+    } catch {
+      this.user = null;
     }
+  }
 
+  register(user: User): Observable<any> {
+    return this.http.post('/api/auth/register', user);
+  }
 
-    register(user: User): Observable<User> {
-        return this.http.post<User>('/api/auth/register', user)
-    }
+  login(user: User): Observable<{ token: string, user: CurrentUser }> {
+    return this.http.post<{ token: string, user: CurrentUser }>('/api/auth/login', user).pipe(
+      tap(({ token, user: u }) => {
+        localStorage.setItem('auth-token', token);
+        localStorage.setItem('auth-user', JSON.stringify(u));
+        this.setToken(token);
+        this.user = u;
+      })
+    );
+  }
 
-    login(user: User): Observable<{ token: string }> {
-        return this.http.post<{ token: string }>('/api/auth/login', user).
-            pipe(
-                tap(
-                    ({ token }) => {
-                        localStorage.setItem('auth-token', token);
-                        this.setToken(token);
-                    }
-                )
-            )
-    }
-    setToken(token: string) {
+  /** Обновить данные пользователя с сервера (и проверить, что токен ещё действителен) */
+  refreshMe(): void {
+    if (!this.token) { return; }
+    this.http.get<CurrentUser>('/api/auth/me').subscribe({
+      next: (u) => {
+        this.user = u;
+        localStorage.setItem('auth-user', JSON.stringify(u));
+      },
+      error: (e) => { if (e.status === 401) { this.logout(); } }
+    });
+  }
 
-        this.token = token;
-    }
+  setToken(token: string | null) {
+    this.token = token;
+  }
 
-    getToken(): string {
+  getToken(): string | null {
+    return this.token;
+  }
 
-        return this.token;
-    }
+  isAuthenticated(): boolean {
+    return !!this.token;
+  }
 
-    isAuthenticated(): boolean {
+  isAdmin(): boolean {
+    return this.isAuthenticated() && this.user?.role === 'admin';
+  }
 
-        return !!this.token;
-    }
-
-    logout() {
-        this.setToken(null);
-        localStorage.clear();
-    }
+  logout() {
+    this.setToken(null);
+    this.user = null;
+    localStorage.removeItem('auth-token');
+    localStorage.removeItem('auth-user');
+  }
 }

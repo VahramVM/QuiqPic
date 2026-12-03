@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { FormsModule } from '@angular/forms';
-import { ColorPickerModule } from 'ngx-color-picker';
+import { ColorPickerDirective } from 'ngx-color-picker';
 
 import { EditorPicComponent } from './editor-pic.component';
 
@@ -11,7 +11,7 @@ import { EditorPicComponent } from './editor-pic.component';
   imports: [
     BrowserModule,
     FormsModule,
-    ColorPickerModule
+    ColorPickerDirective
   ],
   exports: [EditorPicComponent]
 })

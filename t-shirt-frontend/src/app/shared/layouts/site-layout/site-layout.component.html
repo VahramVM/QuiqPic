@@ -147,11 +147,11 @@
         <div *ngIf="canvas.canvasCount !== 0" class="cleanApply">
             <button data-toggle="tooltip" data-placement="bottom" title="Clean Canvas" type="button"
                 class="btn btn-danger" [disabled]="canvas.selected" (click)="confirmClear(); isCarouselOpen = true">
-                <i aria-hidden="true"></i> Clean
+                <i aria-hidden="true"></i> Очистить
             </button>
-            <button data-toggle="tooltip" data-placement="bottom" title="Send" type="button" class="btn btn-danger"
+            <button data-toggle="tooltip" data-placement="bottom" title="Перейти к оформлению заказа" type="button" class="btn btn-danger"
                 [disabled]="canvas.selected" (click)="productOrderDatas(); sendMail(); redirectToShop();">
-                <i aria-hidden="true"></i> Apply
+                <i aria-hidden="true"></i> Заказать
             </button>
         </div>
 
@@ -406,11 +406,11 @@
                         <div style="margin-top: 5%;" class="card">
                             <div class="card-content" style="height: 120px; width: 100%;">
                                 <a
-                                    [href]="indexBrand === null ? productBrands[0].linkeBrand : productBrands[indexBrand].linkeBrand">
+                                    [href]="indexBrand === null ? productBrands[0]?.linkeBrand : productBrands[indexBrand]?.linkeBrand">
                                     <img style="width: 40%; height: auto;  display: flex;
                                     justify-content: center; margin-top: 0%;
                                     align-items: center;" class="activator"
-                                        [src]="indexBrand === null ? productBrands[0].src: productBrands[indexBrand].src">
+                                        [src]="indexBrand === null ? productBrands[0]?.src: productBrands[indexBrand]?.src">
                                 </a>
                             </div>
                             <br>
@@ -1011,11 +1011,11 @@
                         <div style="margin-top: 5%;" class="card">
                             <div class="card-content" style="height: 120px; width: 100%;">
                                 <a
-                                    [href]="indexBrand === null ? productBrands[0].linkeBrand : productBrands[indexBrand].linkeBrand">
+                                    [href]="indexBrand === null ? productBrands[0]?.linkeBrand : productBrands[indexBrand]?.linkeBrand">
                                     <img style="width: 40%; height: auto;  display: flex;
                                     justify-content: center; margin-top: 0%;
                                     align-items: center;" class="activator"
-                                        [src]="indexBrand === null ? productBrands[0].src: productBrands[indexBrand].src">
+                                        [src]="indexBrand === null ? productBrands[0]?.src: productBrands[indexBrand]?.src">
                                 </a>
                             </div>
                             <br>

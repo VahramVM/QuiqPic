@@ -1,0 +1,17 @@
+{
+  "name": "QuiqPic — футболки с вашим принтом",
+  "short_name": "QuiqPic",
+  "description": "Выберите картинку, разместите её на футболке и закажите печать",
+  "start_url": "/main",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#26a69a",
+  "lang": "ru",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -9,6 +9,7 @@ import { Material } from '../shared/classes/material.service';
 
 
 @Component({
+  standalone: false,
   selector: 'app-login-page',
   templateUrl: './login-page.component.html',
   styleUrls: ['./login-page.component.scss']
@@ -37,11 +38,11 @@ export class LoginPageComponent implements OnInit {
 
       if (params['registered']) {
         console.log(params);
-        Material.mat('Created. Now you can login');
+        Material.mat('Аккаунт создан. Теперь войдите');
         // alert('Created. Now you can login');
 
       } else if (params['accessDenied']) {
-        Material.mat('first log in to the system');
+        Material.mat('Сначала войдите в аккаунт');
         // alert('first log in to the system ');
 
       }
@@ -56,25 +57,14 @@ export class LoginPageComponent implements OnInit {
   }
 
   public onSubmit(): void {
-
-    this.form.disable()
-    this.aSub = this.auth.login(this.form.value).subscribe(
-      () => this.router.navigate(['/main'], {
-        queryParams: {
-          registered: true
-        }
-      }),
-      
-      error => {
-        
-        console.log(error);
-        alert(error.error.message)
-        Material.mat(error.error.message)
-        this.form.enable()
+    this.form.disable();
+    const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '/main';
+    this.aSub = this.auth.login(this.form.value).subscribe({
+      next: () => this.router.navigateByUrl(returnUrl),
+      error: (error) => {
+        Material.mat(error.error?.message || 'Не удалось войти');
+        this.form.enable();
       }
-
-      
-    )
+    });
   }
-
 }

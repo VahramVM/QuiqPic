@@ -11,18 +11,11 @@ export class Material {
 
 
 
+  /** Всплывающее сообщение (toast) */
   static mat(sms) {
-
-    
-
-    document.addEventListener('DOMContentLoaded', function() {
-        var elems = document.querySelectorAll('.tooltip');
-        var instances = M.Tooltip.init(elems);
-        var instances = M.toast({ html: sms });
-
-      });
-
-        document.querySelector('.tooltip')
+    if (sms && typeof M !== 'undefined') {
+      M.toast({ html: sms });
+    }
   }
 
   static nav() {
@@ -44,15 +37,12 @@ export class Material {
   }
 
   static tab() {
-
-    var elems = document.querySelectorAll('.tabs');
-
-    var instance = M.Tabs.init(elems, {
-        swipeable: false,
-        duration: 300,
-        responsiveThreshold: Infinity
-      });
-
+    // Инициализируем каждую группу вкладок отдельно: если у вкладки нет содержимого, Materialize падает
+    document.querySelectorAll('.tabs').forEach((el) => {
+      try {
+        M.Tabs.init(el, { swipeable: false, duration: 300, responsiveThreshold: Infinity });
+      } catch (e) { /* вкладка без панели — пропускаем */ }
+    });
   }
 
   static carousel() {

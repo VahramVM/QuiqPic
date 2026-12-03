@@ -8,6 +8,7 @@ declare const fabric: any;
 declare const $: any
 
 @Component({
+  standalone: false,
   selector: 'app-editor-pic',
   templateUrl: './editor-pic.component.html',
   styleUrls: ['./editor-pic.component.css']

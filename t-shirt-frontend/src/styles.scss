@@ -3,27 +3,33 @@
 
 
 /* @import "~bootstrap/dist/css/bootstrap.min.css"; */
-@import "~materialize-css/dist/css/materialize.min.css";
+
 /* @import "~materialize-css/dist/js/materialize.min.js"; */
 
 
 
-@import '~@angular/cdk/overlay-prebuilt.css';
+@import "@angular/cdk/overlay-prebuilt.css";
 
 /* @import "~@angular/cdk/ally-prebuilt.css"; */
 
 
-@import '~ngx-owl-carousel-o/lib/styles/scss/owl.carousel';
-@import '~ngx-owl-carousel-o/lib/styles/scss/owl.theme.default';
+
+
 
 
 body {
- padding: 0px;
- margin: 0px;
- height:100%;
- width:100%;
- position: fixed;
- resize: block
+  padding: 0px;
+  margin: 0px;
+  min-height: 100%;
+  width: 100%;
+  background: #fff;
+}
+
+/* Редактор занимает весь экран и не прокручивается; остальные страницы прокручиваются как обычно */
+body:has(app-site-layout) {
+  height: 100%;
+  position: fixed;
+  resize: block;
 }
 
 html {

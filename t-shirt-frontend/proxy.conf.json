@@ -1,18 +1,4 @@
 {
-
-    "/uploads/*": {
-        "target": "https://quickpic1.adaptable.app",
-        "secure": false,
-        "logLevel": "debug",
-        "changeOrigin": true
-    }, 
-
-    "/api/*": {
-        "target": "https://quickpic1.adaptable.app",
-        "secure": false,
-        "logLevel": "debug",
-        "changeOrigin": true
-        
-    }
+  "/api": { "target": "http://localhost:5000", "secure": false, "changeOrigin": true },
+  "/uploads": { "target": "http://localhost:5000", "secure": false, "changeOrigin": true }
 }
-

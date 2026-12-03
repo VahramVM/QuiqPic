@@ -2,6 +2,7 @@ import { Component, OnInit, ViewChild, AfterContentInit, AfterViewInit } from '@
 import { EditorPicComponent } from '../editor-pic/editor-pic.component';
 
 @Component({
+  standalone: false,
   selector: 'app-side-design',
   templateUrl: './side-design.component.html',
   styleUrls: ['./side-design.component.scss']

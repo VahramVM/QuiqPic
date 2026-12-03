@@ -16,7 +16,7 @@ import { of, observable, Observable, Subscriber, fromEvent, Subject } from 'rxjs
 import { map, filter } from 'rxjs/operators';
 import { DataService } from '../servises/data.service';
 import { SizeFormatComponent } from './size-format/size-format.component';
-import { MainPageComponent } from 'src/app/main-page/main-page.component';
+import { MainPageComponent } from '../../../main-page/main-page.component';
 import { OrderDatasService } from '../servises/order-datas.service';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 
@@ -26,6 +26,7 @@ declare const $: any;
 
 
 @Component({
+  standalone: false,
   selector: 'app-site-layout',
   templateUrl: './site-layout.component.html',
   styleUrls: ['./site-layout.component.scss'],
@@ -533,26 +534,15 @@ export class SiteLayoutComponent implements AfterViewInit {
 
   }
 
+  /** Кнопка «Заказать»: сохраняем макет (PNG) и файл для печати (SVG) и передаём их на страницу оформления */
   sendMail() {
-
-    let r = confirm("Are you shure!");
-    if (r == true) {
-      this.canvas.rasterize();
-      let image = {
-        image: this.canvas.reqImage,
-        image1: this.canvas.reqImage1
-      }
-
-      this.httpService.sendEmail("/sendmail", image)
-      data => {
-        let res: any = data;
-        console.log('all is ok');
-      }
-    } else {
-      return
+    this.canvas.rasterize();
+    this.order.imageSrc = this.canvas.reqImage;
+    this.order.printImage = this.canvas.reqImage1;
+    this.order.format = this.dataService.formatValue || this.formatValue || 'A4';
+    if (!this.order.orderDatas.colorDefoult) {
+      this.order.orderDatas.colorDefoult = this.canvas.props.canvasFill || (this.arrColor && this.arrColor[0]) || '#ffffff';
     }
-
-
   }
 
   valueChanged(e) {
@@ -587,7 +577,7 @@ export class SiteLayoutComponent implements AfterViewInit {
 
 
     this.canvas.setCanvasImage();
-    this.linkeBrand = this.productBrands[0].link;
+    this.linkeBrand = this.productBrands[0]?.linkeBrand || "";
 
   }
 

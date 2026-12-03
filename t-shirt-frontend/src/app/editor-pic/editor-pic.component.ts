@@ -1,5 +1,5 @@
 import { Component, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
-import 'fabric';
+// fabric подключается глобально (src/vendor/fabric-5.3.0-full.js в angular.json)
 import { DataService } from '../shared/layouts/servises/data.service';
 import { OrderDatasService } from '../shared/layouts/servises/order-datas.service';
 import { Injectable } from '@angular/core';
@@ -22,6 +22,7 @@ declare const $: any;
 })
 
 @Component({
+  standalone: false,
   selector: 'app-editor-pic',
   templateUrl: './editor-pic.component.html',
   styleUrls: ['./editor-pic.component.scss']
@@ -36,8 +37,8 @@ export class EditorPicComponent implements AfterViewInit {
   // @ViewChild('htmlCanvas') htmlCanvas1: ElementRef;
 
   // @HostListener('window:resize', ['$event'])
-  public canvas: fabric.Canvas;
-  // private canvas1: fabric.Canvas;
+  public canvas: any;
+  // private canvas1: any;
 
   public props = {
 
@@ -2876,8 +2877,8 @@ export class EditorPicComponent implements AfterViewInit {
   }
 
 
-  private setActiveStyle(styleName, value: string | number, object: fabric.IText) {
-    object = object || this.canvas.getActiveObject() as fabric.IText;
+  private setActiveStyle(styleName, value: string | number, object: any) {
+    object = object || this.canvas.getActiveObject() as any;
     if (!object) { return; }
     if (object.setSelectionStyles && object.isEditing) {
       const style = {};

@@ -1,33 +1,18 @@
-import { CanActivate, CanActivateChild, ActivatedRouteSnapshot, UrlTree, RouterStateSnapshot, Router } from '@angular/router';
-import { Observable, of } from 'rxjs';
-import { Injectable } from '@angular/core';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { AuthServices } from '../layouts/servises/services';
 
-@Injectable({
-    providedIn: 'root'
-})
-export class AuthGuard implements CanActivate, CanActivateChild {
-    constructor(private auth: AuthServices, private router: Router) { }
+/** Только для вошедших пользователей */
+export const authGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthServices);
+  return auth.isAuthenticated()
+    ? true
+    : inject(Router).createUrlTree(['/login'], { queryParams: { accessDenied: true, returnUrl: state.url } });
+};
 
-    canActivate(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-        if (this.auth.isAuthenticated()) {
-            // console.log(this.auth.isAuthenticated());
-            
-            return of(true)
-
-        } else {
-            // console.log(this.auth.isAuthenticated());
-
-           return this.router.navigate(['/login'], {
-                queryParams: {
-                    accessDenied: true
-                }
-            })
-            // return of(false)
-        }
-    }
-
-    canActivateChild(route: ActivatedRouteSnapshot, state: RouterStateSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
-        return this.canActivate(route, state)
-    }
-}
+/** Только для администратора */
+export const adminGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthServices);
+  if (auth.isAdmin()) { return true; }
+  return inject(Router).createUrlTree(['/login'], { queryParams: { accessDenied: true, returnUrl: state.url } });
+};

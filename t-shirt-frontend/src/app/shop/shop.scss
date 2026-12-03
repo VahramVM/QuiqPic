@@ -1,0 +1,22 @@
+:host { display: block; }
+.shop-page, .page { max-width: 1100px; margin: 0 auto; padding: 16px; padding-top: 48px; }
+.page-title { font-size: 1.8rem; margin: 8px 0 16px; }
+.empty { margin-top: 40px; padding: 40px 16px; }
+.mockup img { background: #fafafa; }
+.color-line { display: flex; align-items: center; gap: 8px; }
+.swatch { display: inline-block; width: 20px; height: 20px; border-radius: 50%; border: 1px solid #ccc; }
+.mb0 { margin-bottom: 0; }
+label { font-size: .9rem; }
+select.browser-default { margin-top: 6px; height: 2.6rem; }
+.summary { margin-top: 16px; border-top: 1px solid #eee; padding-top: 12px; }
+.summary > div { display: flex; justify-content: space-between; padding: 4px 0; }
+.summary .total { font-size: 1.3rem; font-weight: 600; border-top: 1px solid #eee; margin-top: 6px; padding-top: 8px; }
+.full { width: 100%; }
+.demo-badge { background: #ffe082; color: #6d4c00; font-size: .75rem; border-radius: 8px; padding: 1px 8px; margin-left: 6px; }
+.status-chip { display: inline-block; border-radius: 12px; padding: 2px 12px; font-size: .85rem; background: #e0f2f1; color: #00695c; }
+.status-chip.cancelled { background: #ffebee; color: #c62828; }
+.status-chip.unpaid { background: #fff8e1; color: #8d6e00; }
+.order-row { display: flex; gap: 16px; align-items: center; padding: 12px 0; border-bottom: 1px solid #eee; cursor: pointer; }
+.order-row img { width: 72px; height: 92px; object-fit: contain; background: #fafafa; border-radius: 4px; }
+.order-row .grow { flex: 1; min-width: 0; }
+.test-cards { font-size: .85rem; color: #757575; }

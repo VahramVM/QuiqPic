@@ -1,6 +1,7 @@
 import { Directive, HostBinding, HostListener, OnInit } from '@angular/core';
 
 @Directive({
+  standalone: false,
   selector: '[appBackground]'
 })
 export class BackgroundDirective {
