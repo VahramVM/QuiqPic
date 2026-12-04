@@ -613,7 +613,8 @@ export class EditorPicComponent implements AfterViewInit {
       },
 
       'selection:created': (e) => {
-        let obj = e.target;
+        let obj = e.target || e.selected?.[0] || this.canvas.getActiveObject();
+        if (!obj) { return; }
 
         // let sumTop = obj.getBoundingRect().top;
         // let sumWith = obj.getBoundingRect().width;
@@ -655,20 +656,20 @@ export class EditorPicComponent implements AfterViewInit {
         this.addDeleteBtn(obj.oCoords.mb.x, obj.oCoords.mb.y);
 
         $(".distance").remove();
-        let matrixx = e.target.calcTransformMatrix();
+        let matrixx = obj.calcTransformMatrix();
         let imageCoordxx = matrixx[4];
         let imageCoordyy = matrixx[5];
         // addDistancePoint(imageCoordyy, imageCoordxx);
         this.addArrow(imageCoordyy, 2)
 
         $(".distanceY").remove();
-        let matrixxx = e.target.calcTransformMatrix();
+        let matrixxx = obj.calcTransformMatrix();
         let imageCoordxxx = matrixxx[4]
         let imageCoordyyy = matrixxx[5]
         // addDistancePoint(imageCoordyyy, imageCoordxxx);
         this.addArrowUp(imageCoordxxx, 2)
 
-        let matrix = e.target.calcTransformMatrix();
+        let matrix = obj.calcTransformMatrix();
         var imageCoordx = matrix[4];
         var imageCoordy = matrix[5];
         this.siteLayout.imageCoordy = Math.floor(imageCoordy);
@@ -767,26 +768,27 @@ export class EditorPicComponent implements AfterViewInit {
 
       'selection:updated': (e) => {
 
-        let obj = e.target
+        let obj = e.target || e.selected?.[0] || this.canvas.getActiveObject();
+        if (!obj) { return; }
 
-        this.addDeleteBtn(e.target.oCoords.mb.x, e.target.oCoords.mb.y);
+        this.addDeleteBtn(obj.oCoords.mb.x, obj.oCoords.mb.y);
 
         $(".distance").remove();
-        let matrixx = e.target.calcTransformMatrix();
+        let matrixx = obj.calcTransformMatrix();
         var imageCoordx = matrixx[4]
         var imageCoordy = matrixx[5]
         // addDistancePoint(imageCoordy, imageCoordx);
         this.addArrow(imageCoordy, 2);
 
         $(".distanceY").remove();
-        let matrixxx = e.target.calcTransformMatrix();
+        let matrixxx = obj.calcTransformMatrix();
         var imageCoordx = matrixxx[4]
         var imageCoordy = matrixxx[5]
 
         // addDistancePoint(imageCoordy, imageCoordx);
         this.addArrowUp(imageCoordx, 2)
 
-        let matrix = e.target.calcTransformMatrix();
+        let matrix = obj.calcTransformMatrix();
         var imageCoordx = matrix[4];
         var imageCoordy = matrix[5];
         this.siteLayout.imageCoordy = Math.floor(imageCoordy);
@@ -1724,6 +1726,8 @@ export class EditorPicComponent implements AfterViewInit {
       // this.canvas.centerObject(image);
       this.canvas.centerObjectH(image);
       image.top = this.canvas.width / 40 + this.canvas.width / this.b - this.canvas.width * this.a;
+      // Без пересчёта координат рамка выделения и кнопка удаления остаются на старом месте
+      image.setCoords();
 
       this.canvas.renderAll();
 
@@ -1981,10 +1985,6 @@ export class EditorPicComponent implements AfterViewInit {
 
 
         this.selectItemAfterAdded(image);
-
-      setTimeout(() => {
-        this.canvas.discardActiveObject().renderAll();
-      }, 1500);
       // this.addDeleteBtn(image.oCoords.mb.x, image.oCoords.mb.y);
 
 
@@ -2201,6 +2201,8 @@ export class EditorPicComponent implements AfterViewInit {
         this.canvas.add(image1);
         this.canvas.centerObjectH(image1);
         image1.top = this.canvas.width / 40 + this.canvas.width / this.b - this.canvas.width * this.a;
+        // Без пересчёта координат рамка выделения и кнопка удаления остаются на старом месте
+        image1.setCoords();
         image1.applyFilters();
         this.canvas.renderAll();
 
@@ -2427,10 +2429,6 @@ export class EditorPicComponent implements AfterViewInit {
           }),
 
           this.selectItemAfterAdded(image1);
-
-        setTimeout(() => {
-          this.canvas.discardActiveObject().renderAll();
-        }, 1500);
 
       });
     }

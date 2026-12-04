@@ -146,11 +146,11 @@
 
         <div *ngIf="canvas.canvasCount !== 0" class="cleanApply">
             <button data-toggle="tooltip" data-placement="bottom" title="Clean Canvas" type="button"
-                class="btn btn-danger" [disabled]="canvas.selected" (click)="confirmClear(); isCarouselOpen = true">
+                class="btn btn-danger" (click)="confirmClear(); isCarouselOpen = true">
                 <i aria-hidden="true"></i> Очистить
             </button>
             <button data-toggle="tooltip" data-placement="bottom" title="Перейти к оформлению заказа" type="button" class="btn btn-danger"
-                [disabled]="canvas.selected" (click)="productOrderDatas(); sendMail(); redirectToShop();">
+                (click)="canvas.canvas.discardActiveObject().renderAll(); productOrderDatas(); sendMail(); redirectToShop();">
                 <i aria-hidden="true"></i> Заказать
             </button>
         </div>
