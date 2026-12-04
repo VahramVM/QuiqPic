@@ -326,23 +326,10 @@ export class EditorPicComponent implements AfterViewInit {
         console.log('fromEditor', this.dataService.sizePrintKey, this.b, this.d);
 
 
-        if (sumTop < cornerSize + moveSizeLimit - this.canvas.width * this.a || sumLeft < cornerSize + moveSizeLimit
-        ) {
-
-          obj.top = Math.max(obj.top, obj.top - sumTop + cornerSize + moveSizeLimit - this.canvas.width * this.a);
-          obj.left = Math.max(obj.left, obj.left - sumLeft + (cornerSize + moveSizeLimit));
-        }
-
-        // bot-right corner
-
-        if (sumTop + sumHeight + Delta + cornerSize + moveSizeLimit + this.canvas.width * this.a > obj.canvas.height ||
-          sumLeft + sumWidth > obj.canvas.width - cornerSize - moveSizeLimit) {
-
-          obj.top = Math.min(obj.top, obj.canvas.height - sumHeight + obj.top - sumTop - cornerSize - moveSizeLimit - Delta - this.canvas.width * this.a);
-          obj.left = Math.min(obj.left, obj.canvas.width - sumWidth + obj.left - sumLeft - cornerSize - moveSizeLimit);
-        }
-
-
+        this.keepInZone(obj, 'move');
+        matrix = obj.calcTransformMatrix();
+        imageCoordx = matrix[4];
+        imageCoordy = matrix[5];
 
         $(".deleteBtn").remove();
         $(".distance").remove();
@@ -393,147 +380,10 @@ export class EditorPicComponent implements AfterViewInit {
 
 
 
-        // top-left  corner
-        if (sumLeft < cornerSize + moveSiseLimit) {
-          obj.left = Math.max(obj.left, obj.left - sumLeft + (cornerSize + moveSiseLimit));
-        }
-
-        if (sumTop < cornerSize + moveSiseLimit - this.canvas.width * this.a) {
-          obj.top = Math.max(obj.top, obj.top - sumTop + cornerSize + moveSiseLimit - this.canvas.width * this.a + 50);
-        }
-
-        //top right corner
-        if (sumLeft + sumWith + cornerSize + moveSiseLimit > obj.canvas.width) {
-          obj.left = Math.min(obj.left, obj.canvas.width - sumWith + obj.left - sumLeft - cornerSize - moveSiseLimit);
-        }
-
-        // bot right corner
-        if (sumTop + sumHeight + obj.cornerSize + moveSiseLimit + Delta + this.canvas.width * this.a > obj.canvas.width) {
-
-          obj.top = Math.min(obj.top, obj.canvas.height - sumHeight + obj.top - sumTop - obj.cornerSize - moveSiseLimit - Delta - this.canvas.width * this.a);
-        }
-
-        // With limit
-
-        // this.canvas.getObjects().filter((o) => {
-        //   if (o.get('type') === 'i-text') {
-        //     this.imgPadding = 2800 / this.props.diametr
-        //   }
-        // })
-
-        if (activeObject.angle === 0 || activeObject.angle === 180) {
-          this.canvas.getObjects().filter((o) => {
-            if (o.get('type') === 'i-text' && sumWith > formatWidth ||
-              o.get('type') === 'i-text' && sumHeight > formatHeight) {
-
-              activeObject.scaleX = formatWidth / (activeObject.width * 1.3);
-              activeObject.scaleY = formatWidth / (activeObject.width * 1.3);
-            }
-
-            if (o.get('type') !== 'i-text' && sumWith > formatWidth) {
-              activeObject.scaleX = formatWidth / (activeObject.width);
-              activeObject.scaleY = formatHeight / (activeObject.height);
-            }
-
-            if (o.get('type') !== 'i-text' && sumHeight > formatHeight) {
-              activeObject.scaleX = formatWidth / (activeObject.width);
-              activeObject.scaleY = formatHeight / (activeObject.height);
-            }
-          })
-
-        } else {
-          this.canvas.getObjects().filter((o) => {
-
-            if (o.get('type') === 'i-text' && sumWith > formatWidth ||
-              o.get('type') === 'i-text' && sumWith > formatHeight) {
-
-              activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.75));
-              activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.75));
-            }
-
-            if (o.get('type') !== 'i-text' && sumWith > formatWidth) {
-
-              activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.75));
-              activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.75));
-            }
-
-            if (o.get('type') !== 'i-text' && sumHeight > formatHeight) {
-
-              activeObject.scaleX = formatHeight / (activeObject.height / (cos * 0.75));
-              activeObject.scaleY = formatHeight / (activeObject.height / (cos * 0.75));
-            }
-          })
-
-
-        }
-
-
-        // if (activeObject.angle === 0 || activeObject.angle === 180) {
-
-        //   this.canvas.getObjects().filter((o) => {
-        //     if (o.get('type') === 'i-text' && sumHeight > formatHeight * 0.6) {
-
-        //       activeObject.scaleX = formatWidth / (activeObject.width * 1.67);
-        //       activeObject.scaleY = formatWidth / (activeObject.width * 1.67);
-
-        //     } else if (sumWith > formatWidth) {
-        //       activeObject.scaleX = formatWidth / (activeObject.width);
-        //       activeObject.scaleY = formatWidth / (activeObject.width);
-        //     }
-        //   })
-        // } else {
-        //   this.canvas.getObjects().filter((o) => {
-        //     if (o.get('type') === 'i-text' && sumHeight > formatHeight) {
-        //       activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.6));
-        //       activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.6));
-        //     } else if (sumHeight > formatHeight) {
-        //       console.log('nnnnnnnn');
-
-        //       activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.8));              
-        //       activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.8));
-        //     }
-        //   })
-        // }
-
-        // } else if (sumHeight > formatHeight) {
-        //   this.canvas.getObjects().filter((o) => {
-        //     if (o.get('type') === 'i-text') {
-        //       activeObject.scaleX = formatWidth / (activeObject.width * 2.2);
-        //       activeObject.scaleY = formatWidth / (activeObject.width * 2.2);
-
-        //     } else {
-        //       activeObject.scaleX = formatHeight / (activeObject.height / (cos * 0.65));
-        //       activeObject.scaleY = formatHeight / (activeObject.height / (cos * 0.65));
-        //     }
-        //   })
-
-
-
-
-
-        // if (activeObject.angle === 0) {
-        //   activeObject.scaleY = formatHeight / activeObject.height;
-
-        // } else {
-        //   activeObject.scaleX = formatWidth / nerqnadzic;
-        //   activeObject.scaleY = formatWidth / nerqnadzic;
-        // }
-        // }
-
-
-        if (activeObject.width * activeObject.scaleX > formatWidth && activeObject.angle !== 0) {
-
-          activeObject.scaleX = formatWidth / nerqnadzic;
-          activeObject.scaleY = formatWidth / nerqnadzic;
-
-        }
-
-        if (activeObject.height * activeObject.scaleY > formatHeight && activeObject.angle !== 0) {
-          activeObject.scaleX = formatHeight / nerqnadzic;
-          activeObject.scaleY = formatHeight / nerqnadzic;
-
-        }
-
+        this.keepInZone(obj, 'transform');
+        matrix = obj.calcTransformMatrix();
+        imageCoordx = matrix[4];
+        imageCoordy = matrix[5];
 
         obj.minScaleLimit = 0.02;
 
@@ -573,24 +423,10 @@ export class EditorPicComponent implements AfterViewInit {
         let Delta = this.canvas.height - 2 * (moveSizeLimit + cornerSize) - (this.canvas.width - 2 * (moveSizeLimit + cornerSize)) * this.dataService.formatWithHeight;
 
 
-        // top-left  corner
-        if (sumLeft < (cornerSize + moveSizeLimit)) {
-          obj.left = Math.max(obj.left, obj.left - sumLeft + (cornerSize + moveSizeLimit));
-        }
-
-        if (sumTop < cornerSize + moveSizeLimit - this.canvas.width * this.a) {
-          obj.top = Math.max(obj.top, obj.top - sumTop + cornerSize + moveSizeLimit - this.canvas.width * this.a);
-        }
-
-        // bot-right corner
-        if (sumLeft + sumWidth + cornerSize + moveSizeLimit > obj.canvas.width) {
-          obj.left = Math.min(obj.left, obj.canvas.width - sumWidth + obj.left - sumLeft - cornerSize - moveSizeLimit);
-        }
-
-        if (sumTop + sumHeight + cornerSize + moveSizeLimit + Delta + this.canvas.width * this.a > obj.canvas.height) {
-          obj.top = Math.min(obj.top, obj.canvas.height - sumHeight + obj.top - sumTop - cornerSize - moveSizeLimit - Delta - this.canvas.width * this.a);
-        }
-
+        this.keepInZone(obj, 'move');
+        matrix = obj.calcTransformMatrix();
+        imageCoordx = matrix[4];
+        imageCoordy = matrix[5];
 
         this.siteLayout.imageCoordy = Math.floor(imageCoordy);
         this.siteLayout.imageCoordx = Math.floor(imageCoordx);
@@ -909,57 +745,10 @@ export class EditorPicComponent implements AfterViewInit {
 
         const formatWidth = (window.innerWidth - this.dataService.widthKey * window.innerWidth) - 2 * ((window.innerWidth - this.dataService.widthKey * window.innerWidth) / this.b + (window.innerWidth - this.dataService.widthKey * window.innerWidth) / 40);
         const formatHeight = formatWidth * this.c;
-        let checkWidth = window.innerWidth;
-
-        this.canvas.getObjects().filter((o) => {
-          //mobile
-          if (checkWidth < 600) {
-            if (o.get('type') === 'i-text' && sumWidth > formatWidth ||
-              o.get('type') === 'i-text' && sumHeight > formatHeight) {
-
-              activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.75 / 0.35));
-              activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.75 / 0.35));
-
-            }
-
-            if (o.get('type') !== 'i-text' && sumWidth > formatWidth) {
-              activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.75 / 0.35));
-              activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.75 / 0.35));
-            }
-
-            if (o.get('type') !== 'i-text' && sumHeight > formatHeight) {
-
-              activeObject.scaleX = formatHeight / (activeObject.height / (cos * 0.75 / 0.35));
-              activeObject.scaleY = formatHeight / (activeObject.height / (cos * 0.75 / 0.35));
-            }
-
-
-          } else {
-
-            if (o.get('type') === 'i-text' && sumWidth > formatWidth ||
-              o.get('type') === 'i-text' && sumHeight > formatHeight) {
-
-              activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.75));
-              activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.75));
-
-            }
-
-            if (o.get('type') !== 'i-text' && sumWidth > formatWidth) {
-              activeObject.scaleX = formatWidth / (activeObject.width / (cos * 0.75));
-              activeObject.scaleY = formatWidth / (activeObject.width / (cos * 0.75));
-            }
-
-            if (o.get('type') !== 'i-text' && sumHeight > formatHeight) {
-
-              activeObject.scaleX = formatHeight / (activeObject.height / (cos * 0.75));
-              activeObject.scaleY = formatHeight / (activeObject.height / (cos * 0.75));
-            }
-
-          }
-
-
-
-        })
+        this.keepInZone(obj, 'transform');
+        matrix = obj.calcTransformMatrix();
+        imageCoordx = matrix[4];
+        imageCoordy = matrix[5];
 
         $(".distance").remove();
 
@@ -993,6 +782,14 @@ export class EditorPicComponent implements AfterViewInit {
         obj.setCoords();
         obj.saveState();
         this.canvas.renderAll();
+      },
+
+      'before:transform': (e) => {
+        const obj = e.transform?.target;
+        const zone = this.getPrintZone();
+        if (obj && zone && this.isInZone(obj, zone)) {
+          obj._lastInZone = this.snapshotState(obj);
+        }
       },
 
       'object:added': (e) => {
@@ -2721,10 +2518,150 @@ export class EditorPicComponent implements AfterViewInit {
 
   }
 
+  /*------------------------Зона печати (пунктирная рамка)------------------------*/
+
+  /** Внутренние границы пунктирной зоны в координатах холста */
+  private getPrintZone(): { left: number; top: number; right: number; bottom: number } | null {
+    const zoneEl = document.getElementById('printZone');
+    const canvasEl = this.canvas?.lowerCanvasEl as HTMLElement;
+    if (!zoneEl || !canvasEl) { return null; }
+    const z = zoneEl.getBoundingClientRect();
+    const c = canvasEl.getBoundingClientRect();
+    if (!z.width || !z.height || !c.width) { return null; }
+    const k = this.canvas.getWidth() / c.width;
+    const border = 2;
+    return {
+      left: (z.left - c.left + border) * k,
+      top: (z.top - c.top + border) * k,
+      right: (z.right - c.left - border) * k,
+      bottom: (z.bottom - c.top - border) * k,
+    };
+  }
+
+  /** Крайние точки рамки fabric.js: 4 угла и 4 середины сторон вместе с квадратиками */
+  private controlBounds(obj): { minX: number; minY: number; maxX: number; maxY: number } {
+    obj.setCoords();
+    const half = (obj.cornerSize || 13) / 2 + 1;
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const key of ['tl', 'tr', 'bl', 'br', 'ml', 'mr', 'mt', 'mb']) {
+      const pt = obj.oCoords?.[key];
+      if (!pt) { continue; }
+      minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+      minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+    }
+    return { minX: minX - half, minY: minY - half, maxX: maxX + half, maxY: maxY + half };
+  }
+
+  private isInZone(obj, zone): boolean {
+    const b = this.controlBounds(obj);
+    const eps = 0.5;
+    return b.minX >= zone.left - eps && b.maxX <= zone.right + eps && b.minY >= zone.top - eps && b.maxY <= zone.bottom + eps;
+  }
+
+  private snapshotState(obj) {
+    return { left: obj.left, top: obj.top, scaleX: obj.scaleX, scaleY: obj.scaleY, angle: obj.angle };
+  }
+
+  /** Сдвигает объект внутрь зоны, если он вылез за край (без изменения размера) */
+  private shiftIntoZone(obj, zone): void {
+    const b = this.controlBounds(obj);
+    let dx = 0, dy = 0;
+    if (b.maxX - b.minX > zone.right - zone.left) {
+      dx = (zone.left + zone.right) / 2 - (b.minX + b.maxX) / 2;
+    } else if (b.minX < zone.left) {
+      dx = zone.left - b.minX;
+    } else if (b.maxX > zone.right) {
+      dx = zone.right - b.maxX;
+    }
+    if (b.maxY - b.minY > zone.bottom - zone.top) {
+      dy = (zone.top + zone.bottom) / 2 - (b.minY + b.maxY) / 2;
+    } else if (b.minY < zone.top) {
+      dy = zone.top - b.minY;
+    } else if (b.maxY > zone.bottom) {
+      dy = zone.bottom - b.maxY;
+    }
+    if (dx || dy) {
+      obj.set({ left: obj.left + dx, top: obj.top + dy });
+      obj.setCoords();
+    }
+  }
+
+  /**
+   * Держит все 8 крайних точек рамки внутри пунктирной зоны.
+   * move — объект упирается в край и скользит вдоль него;
+   * transform (масштаб, поворот) — изменение останавливается ровно на границе.
+   */
+  private keepInZone(obj, mode: 'move' | 'transform'): void {
+    const zone = this.getPrintZone();
+    if (!zone || !obj) { return; }
+
+    if (mode === 'transform' && !this.isInZone(obj, zone)) {
+      const from = obj._lastInZone;
+      if (from) {
+        const to = this.snapshotState(obj);
+        let dAngle = ((to.angle - from.angle) % 360 + 540) % 360 - 180;
+        const at = (t: number) => ({
+          left: from.left + (to.left - from.left) * t,
+          top: from.top + (to.top - from.top) * t,
+          scaleX: from.scaleX + (to.scaleX - from.scaleX) * t,
+          scaleY: from.scaleY + (to.scaleY - from.scaleY) * t,
+          angle: from.angle + dAngle * t,
+        });
+        // Ищем самое большое изменение, при котором рамка ещё помещается
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 14; i++) {
+          const mid = (lo + hi) / 2;
+          obj.set(at(mid));
+          if (this.isInZone(obj, zone)) { lo = mid; } else { hi = mid; }
+        }
+        obj.set(at(lo));
+        obj.setCoords();
+      } else {
+        this.fitIntoZone(obj);
+        return;
+      }
+    }
+
+    if (mode === 'move') {
+      this.shiftIntoZone(obj, zone);
+    }
+
+    if (this.isInZone(obj, zone)) {
+      obj._lastInZone = this.snapshotState(obj);
+    }
+  }
+
+  /** Уменьшает объект, если он больше зоны, и ставит его внутрь неё */
+  public fitIntoZone(obj): void {
+    const zone = this.getPrintZone();
+    if (!zone || !obj) { return; }
+    for (let i = 0; i < 3 && !this.isInZone(obj, zone); i++) {
+      const b = this.controlBounds(obj);
+      const half = (obj.cornerSize || 13) + 2;
+      const k = Math.min(1,
+        (zone.right - zone.left - half) / (b.maxX - b.minX - half),
+        (zone.bottom - zone.top - half) / (b.maxY - b.minY - half));
+      if (k < 1 && k > 0) {
+        obj.set({ scaleX: obj.scaleX * k * 0.99, scaleY: obj.scaleY * k * 0.99 });
+      }
+      this.shiftIntoZone(obj, zone);
+    }
+    obj.setCoords();
+    if (this.isInZone(obj, zone)) {
+      obj._lastInZone = this.snapshotState(obj);
+    }
+    this.canvas.renderAll();
+    if (this.canvas.getActiveObject() === obj) {
+      this.canvas.fire('selection:updated', { target: obj, selected: [obj] });
+    }
+  }
+
   private selectItemAfterAdded(obj): void {
     // this.getOpacity();
     this.canvas.discardActiveObject().renderAll();
     this.canvas.setActiveObject(obj);
+    // Зона может обновиться только после перерисовки Angular (смена формата), поэтому проверяем чуть позже
+    setTimeout(() => this.fitIntoZone(obj));
   }
 
   public setCanvasFill(): void {

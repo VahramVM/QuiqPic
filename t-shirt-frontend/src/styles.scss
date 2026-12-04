@@ -53,3 +53,9 @@ app-login-page {
 } */
 
 
+
+// Fabric.js копирует класс .mobile на верхний (мышиный) слой холста, и на него действует
+// отрицательный margin из .mobile — слой сдвигался относительно картинки, клики и рамка «уезжали».
+.canvas-container > canvas {
+  margin-top: 0 !important;
+}

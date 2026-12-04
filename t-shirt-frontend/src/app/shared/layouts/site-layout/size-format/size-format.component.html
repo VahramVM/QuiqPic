@@ -120,7 +120,7 @@
     </div>
 </div>
 
-<div [ngClass]="{'box': canvasSelect}" (window:resize)="onResize()" style="border-spacing: 10px;" [ngStyle]="{ 
+<div id="printZone" [ngClass]="{'box': canvasSelect}" (window:resize)="onResize()" style="border-spacing: 10px;" [ngStyle]="{ 
     width : canvasSizeFormatWidth + 'px', 
     height : canvasSizeFormatHeight + 'px',
     top : canvasSizeFormatTop + 'px',
