@@ -23,6 +23,7 @@ import { PipesPipe } from './shared/pipes.pipe';
 import { BackgroundDirective } from './shared/background.directive';
 import { SizeFormatComponent } from './shared/layouts/site-layout/size-format/size-format.component';
 import { ShopingPageComponent } from './shoping-page/shoping-page.component';
+import { PhotoFiltersComponent } from './editor-pic/photo-filters/photo-filters.component';
 // import { EditorPicComponent } from './editor-pic/editor-pic.component';
 // import {MatSelectModule} from '@angular/material/select';
 
@@ -57,6 +58,7 @@ import { ShopingPageComponent } from './shoping-page/shoping-page.component';
     BrowserAnimationsModule,
     CarouselModule,
     ShopingPageComponent,
+    PhotoFiltersComponent,
 
 
     // SwiperModule
