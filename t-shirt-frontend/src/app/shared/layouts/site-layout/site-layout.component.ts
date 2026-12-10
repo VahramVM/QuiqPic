@@ -261,9 +261,19 @@ export class SiteLayoutComponent implements AfterViewInit {
 
   get panelTitle(): string { return this.tools.find((t) => t.id === this.panel)?.label || ''; }
 
+  /** Вид галереи: 3D-карусель или сетка */
+  public galleryView: 'carousel' | 'grid' = 'carousel';
+  private galleryCache: { src: Images[]; q: string; out: Images[] } = { src: null, q: '', out: [] };
+
+  /** Один и тот же массив, пока не изменились картинки или поиск (иначе карусель сбрасывается) */
   get galleryImages(): Images[] {
     const q = this.query.trim().toLowerCase();
-    return q ? this.images.filter((i: any) => String(i.name || '').toLowerCase().includes(q)) : this.images;
+    const c = this.galleryCache;
+    if (c.src !== this.images || c.q !== q) {
+      c.src = this.images; c.q = q;
+      c.out = q ? this.images.filter((i: any) => String(i.name || '').toLowerCase().includes(q)) : this.images;
+    }
+    return c.out;
   }
 
   get currentProduct(): any {

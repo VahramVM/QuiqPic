@@ -63,15 +63,27 @@
                         <button type="button" class="qp-chip" [class.on]="category === c.name" (click)="pickTheme(c.name)">{{ c.name }}</button>
                     }
                 </div>
-                <div class="qp-art">
-                    @for (img of galleryImages; track img.imageSrc) {
-                        <button type="button" class="qp-art-tile" [title]="'Добавить на футболку: ' + (img.name || 'принт')" (click)="pickImage(img.imageSrc)">
-                            <img [src]="img.imageSrc" alt="" loading="lazy">
-                        </button>
-                    } @empty {
-                        <p class="qp-note">Ничего не найдено. Попробуйте другую тему.</p>
-                    }
+                <div class="qp-seg qp-seg-text qp-view" role="radiogroup" aria-label="Вид галереи">
+                    <button type="button" role="radio" [class.on]="galleryView === 'carousel'" [attr.aria-checked]="galleryView === 'carousel'" (click)="galleryView = 'carousel'">
+                        <i class="material-icons" aria-hidden="true">view_carousel</i>Карусель
+                    </button>
+                    <button type="button" role="radio" [class.on]="galleryView === 'grid'" [attr.aria-checked]="galleryView === 'grid'" (click)="galleryView = 'grid'">
+                        <i class="material-icons" aria-hidden="true">grid_view</i>Сетка
+                    </button>
                 </div>
+                @if (galleryView === 'carousel') {
+                    <app-print-carousel [images]="galleryImages" (pick)="pickImage($event)"></app-print-carousel>
+                } @else {
+                    <div class="qp-art">
+                        @for (img of galleryImages; track img.imageSrc) {
+                            <button type="button" class="qp-art-tile" [title]="'Добавить на футболку: ' + (img.name || 'принт')" (click)="pickImage(img.imageSrc)">
+                                <img [src]="img.imageSrc" alt="" loading="lazy">
+                            </button>
+                        } @empty {
+                            <p class="qp-note">Ничего не найдено. Попробуйте другую тему.</p>
+                        }
+                    </div>
+                }
                 <label class="qp-upload">
                     <input type="file" accept="image/*" (change)="onUpload($event)">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16"/></svg>
