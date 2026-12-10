@@ -103,7 +103,7 @@ export function floodSelect(img: ImageData, sx: number, sy: number, opts: MaskOp
 }
 
 /** Закрываем дырки внутри футболки (логотип, тени) и сглаживаем край */
-export function cleanMask(bin: Uint8Array, w: number, h: number, radius = 2, growPx = 2): Uint8ClampedArray {
+export function cleanMask(bin: Uint8Array, w: number, h: number, radius = 2): Uint8ClampedArray {
   // 1) дырки: всё, что не достижимо снаружи по «не-футболке», становится футболкой
   const outside = new Uint8Array(w * h);
   const stack = new Int32Array(w * h);
@@ -149,7 +149,7 @@ export function cleanMask(bin: Uint8Array, w: number, h: number, radius = 2, gro
   };
   m = morph(morph(m, true), false);
   // заливка останавливается чуть раньше мягкого контура — добираем 2 пикселя, иначе по краю светлая кайма
-  if (growPx > 0) { m = morph(m, true, growPx); }
+  m = morph(m, true, 2);
 
   // 3) мягкий край в 1 пиксель
   const a = new Uint8ClampedArray(w * h);
@@ -217,66 +217,6 @@ export function loadImage(src: string): Promise<HTMLImageElement> {
 /**
  * Готовит слои для редактора: фон (фото с перекрашенной футболкой) и карту теней.
  */
-/** Простое размытие (два прохода по строкам и столбцам) */
-function boxBlur(a: Float32Array, w: number, h: number, r: number) {
-  const tmp = new Float32Array(a.length);
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let sum = 0, n = 0;
-      for (let k = -r; k <= r; k++) { const xx = x + k; if (xx >= 0 && xx < w) { sum += a[y * w + xx]; n++; } }
-      tmp[y * w + x] = sum / n;
-    }
-  }
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      let sum = 0, n = 0;
-      for (let k = -r; k <= r; k++) { const yy = y + k; if (yy >= 0 && yy < h) { sum += tmp[yy * w + x]; n++; } }
-      a[y * w + x] = sum / n;
-    }
-  }
-}
-
-/** Псевдослучайный шум (детерминированный) с плавной интерполяцией */
-function valueNoise(seed: number) {
-  const hash = (x: number, y: number) => {
-    let n = (x * 374761393 + y * 668265263 + seed * 144269) | 0;
-    n = (n ^ (n >>> 13)) * 1274126177 | 0;
-    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
-  };
-  return (x: number, y: number) => {
-    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
-    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
-    const a = hash(xi, yi), b = hash(xi + 1, yi), c = hash(xi, yi + 1), d = hash(xi + 1, yi + 1);
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  };
-}
-
-/**
- * Синтетический рельеф для плоского трафарета: объём (темнее к краям силуэта),
- * мягкие диагональные складки и мелкая фактура ткани. Пишет яркость в L.
- */
-function synthRelief(L: Float32Array, alpha: Uint8ClampedArray, w: number, h: number, lref: number) {
-  const body = new Float32Array(w * h);
-  for (let i = 0; i < body.length; i++) { body[i] = alpha[i] > 128 ? 1 : 0; }
-  const k = Math.round(w / 40);
-  boxBlur(body, w, h, k); boxBlur(body, w, h, k);
-  const n1 = valueNoise(7), n2 = valueNoise(13), grain = valueNoise(29);
-  const sx = 5 / w, sy = 5 / h;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = y * w + x;
-      if (alpha[i] <= 128) { continue; }
-      const vol = 0.72 + 0.28 * Math.min(1, body[i] * 1.6);           // объём к краям
-      // мягкие волны ткани: вытянуты вниз, сильнее к подолу и бокам
-      const u = (x - w / 2) / w, v = y / h;
-      const wave = n1(u * 7 + v * 0.8, v * 1.6) * 0.65 + n2(u * 13 - v * 1.2, v * 2.4) * 0.35;
-      const fold = 1 - 0.16 * Math.pow(wave, 2) * (0.45 + 0.55 * v + 0.6 * Math.abs(u));
-      const tex = 1 + (grain(x * 0.9, y * 0.9) - 0.5) * 0.035;          // фактура
-      L[i] = lref * vol * fold * tex;
-    }
-  }
-}
-
 export class MockupRenderer {
   readonly shade: HTMLCanvasElement;
   private photo: Uint8ClampedArray;
@@ -284,11 +224,7 @@ export class MockupRenderer {
   private s: Float32Array;
   private bg: HTMLCanvasElement;
 
-  /**
-   * @param contrast усиление складок (1 — как на фото; для трафаретов, где рельеф слабый, больше)
-   */
-  constructor(photoEl: CanvasImageSource, maskEl: CanvasImageSource, readonly w = FRAME_W * 2, readonly h = FRAME_H * 2,
-              contrast = 1) {  // contrast <= 0 — подобрать автоматически
+  constructor(photoEl: CanvasImageSource, maskEl: CanvasImageSource, readonly w = FRAME_W * 2, readonly h = FRAME_H * 2) {
     const read = (src: CanvasImageSource) => {
       const c = document.createElement('canvas');
       c.width = w; c.height = h;
@@ -311,32 +247,8 @@ export class MockupRenderer {
     }
     let lref = 235, acc = 0;
     for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= count * 0.85) { lref = Math.max(60, v); break; } }
-    if (contrast <= 0) {
-      // Авто-режим (трафареты): сглаживаем ступеньки и подбираем усиление так,
-      // чтобы самые глубокие складки (5-й процентиль) давали ~60% затемнения
-      {
-        // размываем только внутри футболки, чтобы фон не давал ореол по краю
-        const wm = new Float32Array(w * h);
-        for (let i = 0; i < wm.length; i++) { wm[i] = this.alpha[i] > 128 ? 1 : 0; L[i] *= wm[i]; }
-        boxBlur(L, w, h, 2); boxBlur(L, w, h, 2); boxBlur(wm, w, h, 2); boxBlur(wm, w, h, 2);
-        for (let i = 0; i < wm.length; i++) { if (wm[i] > 0.001) { L[i] /= wm[i]; } }
-      }
-      let p5 = lref; acc = 0;
-      for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= count * 0.05) { p5 = v; break; } }
-      const rawDepth = 1 - p5 / lref;
-      if (rawDepth < 0.04) {
-        // Трафарет без складок — рисуем рельеф сами
-        synthRelief(L, this.alpha, w, h, lref);
-        contrast = 1;
-      } else {
-        contrast = Math.min(5, Math.max(0.8, 0.62 / rawDepth));
-      }
-    }
     this.s = new Float32Array(w * h);
-    for (let i = 0; i < L.length; i++) {
-      const r = L[i] / lref;
-      this.s[i] = Math.max(0.15, 1 - (1 - r) * contrast);
-    }
+    for (let i = 0; i < L.length; i++) { this.s[i] = L[i] / lref; }
 
     // Карта теней: серый = яркость ткани, прозрачность = маска
     this.shade = document.createElement('canvas');
@@ -384,29 +296,4 @@ export class MockupRenderer {
     const [photo, mask] = await Promise.all([loadImage(photoUrl), loadImage(maskUrl)]);
     return new MockupRenderer(photo, mask);
   }
-}
-
-/**
- * Трафарет изделия (PNG 360×460: ткань полупрозрачная, фон непрозрачный) → «фото» и маска для MockupRenderer.
- * Складки в трафаретах заданы прозрачностью или тёмным полупрозрачным слоем; кладём трафарет на средне-серый,
- * и разница яркостей становится картой рельефа — её потом накладываем и на ткань, и на принт.
- */
-export function stencilToMockup(stencil: HTMLImageElement): { photo: HTMLCanvasElement; mask: HTMLCanvasElement } {
-  const w = FRAME_W, h = FRAME_H;
-  const photo = document.createElement('canvas');
-  photo.width = w; photo.height = h;
-  const pctx = photo.getContext('2d', { willReadFrequently: true } as any) as CanvasRenderingContext2D;
-  pctx.fillStyle = '#808080';
-  pctx.fillRect(0, 0, w, h);
-  pctx.drawImage(stencil, 0, 0, w, h);
-
-  const src = document.createElement('canvas');
-  src.width = w; src.height = h;
-  const sctx = src.getContext('2d', { willReadFrequently: true } as any) as CanvasRenderingContext2D;
-  sctx.drawImage(stencil, 0, 0, w, h);
-  const a = sctx.getImageData(0, 0, w, h).data;
-  const bin = new Uint8Array(w * h);
-  for (let i = 0; i < bin.length; i++) { bin[i] = a[i * 4 + 3] < 200 ? 1 : 0; }
-  const mask = maskToCanvas(cleanMask(bin, w, h, 1, 0), w, h);
-  return { photo, mask };
 }

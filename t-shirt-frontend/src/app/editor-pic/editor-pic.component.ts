@@ -6,7 +6,8 @@ import { Injectable } from '@angular/core';
 import { SiteLayoutComponent } from '../shared/layouts/site-layout/site-layout.component';
 import { Products } from '../shared/interface';
 import { ProdutsService } from '../shared/layouts/servises/products.service';
-import { MockupRenderer, loadImage, stencilToMockup } from '../shared/mockup/mockup-engine';
+import { MockupRenderer, loadImage } from '../shared/mockup/mockup-engine';
+import { PrintWarp } from '../shared/mockup/print-warp';
 
 // var svgToMiniDataURI = require('mini-svg-data-uri');
 // import 'jquery';
@@ -273,6 +274,7 @@ export class EditorPicComponent implements AfterViewInit {
 
     this.canvas.setWidth(this.siteLayout.canvasHtmlWidth);
     this.canvas.setHeight(this.siteLayout.canvasHtmlHeight);
+    this.installPrintWarp();
     this.canvas.renderAll();
 
     // this.canvas1 = new fabric.Canvas(this.htmlCanvas1.nativeElement, {
@@ -2756,6 +2758,8 @@ export class EditorPicComponent implements AfterViewInit {
   public setCanvasImage(): void {
     const mock = this.findMockup();
     if (mock) {
+      this.useWarp('photo|' + mock.photo + '|' + mock.mask,
+        () => Promise.all([loadImage(mock.photo), loadImage(mock.mask)]).then(([ph, m]) => PrintWarp.fromPhoto(ph, m)));
       const key = mock.photo + '|' + mock.mask;
       if (key === this.mockupKey && this.mockup) {
         this.applyMockupColor();
@@ -2774,45 +2778,76 @@ export class EditorPicComponent implements AfterViewInit {
       });
       return;
     }
-    // Нет фото на модели — строим рельеф (складки и тени) из трафарета изделия
-    const url = this.props.canvasImage;
-    if (url && this.reliefOn) {
-      const key = 'stencil|' + url;
-      if (key === this.mockupKey && this.mockup) {
-        this.applyMockupColor();
-        return;
-      }
-      this.mockupKey = key;
-      this.stencilRenderer(url).then((r) => {
-        if (this.mockupKey !== key) { return; }
-        this.mockup = r;
-        this.applyMockupColor();
-      }).catch(() => {
-        this.mockup = null;
-        this.mockupKey = '';
-        this.setStencilImage();
-      });
-      return;
-    }
     this.mockup = null;
     this.mockupKey = '';
     this.setStencilImage();
+    const url = this.props.canvasImage;
+    if (url) { this.useWarp('stencil|' + url, () => loadImage(url).then((img) => PrintWarp.fromStencil(img))); }
   }
 
-  /** Рельеф ткани на принте (складки и тени ложатся на картинку). Можно выключить. */
+  /** Принт по рельефу: картинка изгибается по складкам и ловит тени ткани. Можно выключить. */
   public reliefOn = true;
-  private stencilCache = new Map<string, Promise<MockupRenderer>>();
+  private warp: PrintWarp | null = null;
+  private warpKey = '';
+  private warpCache = new Map<string, Promise<PrintWarp>>();
+  /** логическая ширина/высота холста (во время toDataURL fabric временно меняет width) */
+  private logicalW = 0;
+  private logicalH = 0;
 
-  private stencilRenderer(url: string): Promise<MockupRenderer> {
-    if (!this.stencilCache.has(url)) {
-      const p = loadImage(url).then((img) => {
-        const { photo, mask } = stencilToMockup(img);
-        return new MockupRenderer(photo, mask, undefined, undefined, 0);
-      });
-      p.catch(() => this.stencilCache.delete(url));
-      this.stencilCache.set(url, p);
+  private useWarp(key: string, make: () => Promise<PrintWarp>): void {
+    if (key === this.warpKey) { return; }
+    this.warpKey = key;
+    this.warp = null;
+    if (!this.warpCache.has(key)) {
+      const p = make();
+      p.catch(() => this.warpCache.delete(key));
+      this.warpCache.set(key, p);
     }
-    return this.stencilCache.get(url);
+    this.warpCache.get(key).then((w) => {
+      if (this.warpKey !== key) { return; }
+      this.warp = w;
+      this.canvas.requestRenderAll();
+    }).catch(() => {});
+  }
+
+  /** Подменяем отрисовку объектов: рисуем принт отдельно, изгибаем по рельефу и кладём на футболку */
+  private installPrintWarp(): void {
+    const canvas: any = this.canvas;
+    const orig = canvas._renderObjects.bind(canvas);
+    const off = document.createElement('canvas');
+    canvas._renderObjects = (ctx: CanvasRenderingContext2D, objects: any[]) => {
+      const vpt = canvas.viewportTransform;
+      if (vpt[0] === 1 && vpt[3] === 1) { this.logicalW = canvas.width; this.logicalH = canvas.height; }
+      if (!this.reliefOn || !this.warp || !this.warp.hasRelief || !objects.length || !this.logicalW) {
+        return orig(ctx, objects);
+      }
+      const W = ctx.canvas.width, H = ctx.canvas.height;
+      if (off.width !== W || off.height !== H) { off.width = W; off.height = H; } else { off.getContext('2d').clearRect(0, 0, W, H); }
+      const octx = off.getContext('2d', { willReadFrequently: true } as any) as CanvasRenderingContext2D;
+      const t = ctx.getTransform();
+      octx.setTransform(t);
+      orig(octx, objects);
+      octx.setTransform(1, 0, 0, 1, 0, 0);
+
+      // где лежит принт (в пикселях холста)
+      let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      for (const o of objects) {
+        if (!o || !o.visible) { continue; }
+        for (const c of o.getCoords(true, true) as any[]) {
+          const px = t.a * c.x + t.c * c.y + t.e, py = t.b * c.x + t.d * c.y + t.f;
+          x1 = Math.min(x1, px); y1 = Math.min(y1, py); x2 = Math.max(x2, px); y2 = Math.max(y2, py);
+        }
+      }
+      if (x1 < x2) {
+        // весь кадр футболки в пикселях: логический размер × текущий масштаб
+        const fw = this.logicalW * Math.hypot(t.a, t.b), fh = this.logicalH * Math.hypot(t.c, t.d);
+        try { this.warp.apply(off, x1 - 4, y1 - 4, x2 - x1 + 8, y2 - y1 + 8, fw, fh); } catch { /* чужая картинка без CORS — рисуем как есть */ }
+      }
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(off, 0, 0);
+      ctx.restore();
+    };
   }
 
   /** Старый способ: трафарет поверх заливки цветом */
