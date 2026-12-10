@@ -31,7 +31,7 @@ const sizeMap = (v) => {
 function removeUpload(url) {
   if (!url || !url.startsWith('/uploads/') || url.startsWith('/uploads/orders/')) return;
   const stillUsed = ['SELECT 1 FROM images WHERE image_src = ?', 'SELECT 1 FROM products WHERE type = ? OR type1 = ?',
-    'SELECT 1 FROM brands WHERE src = ?'].some((q) => db.prepare(q).get(...Array(q.split('?').length - 1).fill(url)));
+    'SELECT 1 FROM brands WHERE src = ?', 'SELECT 1 FROM mockups WHERE photo = ? OR mask = ?'].some((q) => db.prepare(q).get(...Array(q.split('?').length - 1).fill(url)));
   if (stillUsed) return;
   const file = path.join(config.root, url);
   if (file.startsWith(config.uploadsDir)) fs.rm(file, { force: true }, () => {});
@@ -137,9 +137,47 @@ router.put('/products/:id', productFiles, (req, res) => {
 router.delete('/products/:id', (req, res) => {
   const old = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
   if (old) {
+    const mocks = db.prepare('SELECT * FROM mockups WHERE product_id = ?').all(old.id);
     db.prepare('DELETE FROM products WHERE id = ?').run(old.id);
+    for (const m of mocks) { removeUpload(m.photo); removeUpload(m.mask); }
     removeUpload(old.type);
     removeUpload(old.type1);
+  }
+  res.status(204).end();
+});
+
+// ================= Фото изделия на модели =================
+// Фото и маску готовит админка в браузере (автоматическое выделение футболки), сюда приходят готовые файлы.
+const mockupFiles = adminUpload.fields([{ name: 'photo', maxCount: 1 }, { name: 'mask', maxCount: 1 }]);
+
+router.post('/products/:id/mockups', mockupFiles, (req, res) => {
+  const product = db.prepare('SELECT * FROM products WHERE id = ?').get(req.params.id);
+  const photo = req.files?.photo?.[0];
+  const mask = req.files?.mask?.[0];
+  const cleanup = () => [photo, mask].forEach((f) => f && fs.rm(f.path, { force: true }, () => {}));
+  if (!product) { cleanup(); throw new HttpError(404, 'Изделие не найдено'); }
+  if (!photo || !mask) { cleanup(); throw new HttpError(400, 'Нужны фото и маска футболки'); }
+  if (!/^image\/(png|jpeg|webp)$/.test(photo.mimetype) || mask.mimetype !== 'image/png') {
+    cleanup(); throw new HttpError(400, 'Фото — JPG, PNG или WEBP, маска — PNG');
+  }
+  const brandId = req.body.brandId ? int(req.body.brandId, 0) : null;
+  if (brandId && !db.prepare('SELECT 1 FROM brands WHERE id = ?').get(brandId)) { cleanup(); throw new HttpError(400, 'Бренд не найден'); }
+  // Одно фото на пару «изделие + бренд»: старое заменяем
+  const old = db.prepare('SELECT * FROM mockups WHERE product_id = ? AND brand_id IS ?').get(product.id, brandId);
+  const info = db.prepare('INSERT INTO mockups (product_id, brand_id, photo, mask) VALUES (?, ?, ?, ?)')
+    .run(product.id, brandId, fileUrl(photo), fileUrl(mask));
+  if (old) {
+    db.prepare('DELETE FROM mockups WHERE id = ?').run(old.id);
+    removeUpload(old.photo); removeUpload(old.mask);
+  }
+  res.status(201).json(toProduct(db.prepare('SELECT * FROM products WHERE id = ?').get(product.id)));
+});
+
+router.delete('/mockups/:id', (req, res) => {
+  const m = db.prepare('SELECT * FROM mockups WHERE id = ?').get(req.params.id);
+  if (m) {
+    db.prepare('DELETE FROM mockups WHERE id = ?').run(m.id);
+    removeUpload(m.photo); removeUpload(m.mask);
   }
   res.status(204).end();
 });
@@ -176,8 +214,10 @@ router.put('/brands/:id', adminUpload.single('src'), (req, res) => {
 router.delete('/brands/:id', (req, res) => {
   const old = db.prepare('SELECT * FROM brands WHERE id = ?').get(req.params.id);
   if (old) {
+    const mocks = db.prepare('SELECT * FROM mockups WHERE brand_id = ?').all(old.id);
     db.prepare('DELETE FROM brands WHERE id = ?').run(old.id);
     removeUpload(old.src);
+    for (const m of mocks) { removeUpload(m.photo); removeUpload(m.mask); }
   }
   res.status(204).end();
 });

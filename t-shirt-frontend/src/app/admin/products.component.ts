@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { AdminService, SIZES } from './admin.service';
 import { MoneyPipe } from '../shop/money.pipe';
 import { Material } from '../shared/classes/material.service';
+import { MockupMakerComponent } from './mockup-maker.component';
 
 interface ProductForm {
   id: number | null; name: string; price: number; sort: number; active: boolean;
@@ -14,7 +15,7 @@ interface ProductForm {
 @Component({
   selector: 'app-admin-products',
   standalone: true,
-  imports: [FormsModule, MoneyPipe],
+  imports: [FormsModule, MoneyPipe, MockupMakerComponent],
   styleUrls: ['./admin.scss'],
   template: `
   <h4>Изделия <button class="btn-small teal right" (click)="edit()"><i class="material-icons left">add</i>Добавить</button></h4>
@@ -59,6 +60,10 @@ interface ProductForm {
     </div>
   }
 
+  @if (mockupFor) {
+    <app-mockup-maker [product]="mockupFor" [brands]="brands" (saved)="onMockup($event)" (closed)="mockupFor = null"></app-mockup-maker>
+  }
+
   <div class="panel">
     <table class="striped">
       <thead><tr><th></th><th>Название</th><th>Цена</th><th>Цвета</th><th>Размеры</th><th></th></tr></thead>
@@ -71,6 +76,9 @@ interface ProductForm {
             <td><div class="swatches">@for (c of p.hex; track c) { <span class="sw" [style.background]="c"></span> }</div></td>
             <td>{{ sizeList(p.size) }}</td>
             <td class="row-actions">
+              <button class="btn-small purple" (click)="openMockup(p)" title="Фото на модели (реалистичная футболка)">
+                <i class="material-icons">accessibility_new</i>@if (p.mockups?.length) { <small>{{ p.mockups.length }}</small> }
+              </button>
               <button class="btn-small teal" (click)="edit(p)"><i class="material-icons">edit</i></button>
               <button class="btn-small red" (click)="remove(p)"><i class="material-icons">delete</i></button>
             </td>
@@ -86,8 +94,13 @@ export class AdminProductsComponent implements OnInit {
   form: ProductForm | null = null;
   sizes = SIZES;
   busy = false;
+  brands: any[] = [];
+  mockupFor: any = null;
 
-  ngOnInit() { this.load(); }
+  ngOnInit() { this.load(); this.api.brands().subscribe((b) => this.brands = b); }
+
+  openMockup(p: any) { this.mockupFor = p; this.form = null; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  onMockup(p: any) { this.mockupFor = p; this.load(); }
   load() { this.api.products().subscribe((l) => this.list = l); }
   file(e: Event): File | undefined { return (e.target as HTMLInputElement).files?.[0]; }
   sizeList(m: Record<string, boolean>) { return Object.entries(m || {}).filter(([, off]) => !off).map(([s]) => s).join(', '); }

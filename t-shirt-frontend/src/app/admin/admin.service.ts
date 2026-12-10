@@ -24,6 +24,8 @@ export class AdminService {
     return id ? this.http.put<any>(`${API}/products/${id}`, fd) : this.http.post<any>(`${API}/products`, fd);
   }
   deleteProduct(id: number) { return this.http.delete(`${API}/products/${id}`); }
+  addMockup(productId: number, fd: FormData) { return this.http.post<any>(`${API}/products/${productId}/mockups`, fd); }
+  deleteMockup(id: number) { return this.http.delete(`${API}/mockups/${id}`); }
 
   brands() { return this.http.get<any[]>(`${API}/brands`); }
   saveBrand(id: number | null, fd: FormData) {

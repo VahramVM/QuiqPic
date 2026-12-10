@@ -6,6 +6,7 @@ import { Injectable } from '@angular/core';
 import { SiteLayoutComponent } from '../shared/layouts/site-layout/site-layout.component';
 import { Products } from '../shared/interface';
 import { ProdutsService } from '../shared/layouts/servises/products.service';
+import { MockupRenderer } from '../shared/mockup/mockup-engine';
 
 // var svgToMiniDataURI = require('mini-svg-data-uri');
 // import 'jquery';
@@ -2668,12 +2669,14 @@ export class EditorPicComponent implements AfterViewInit {
     // if (!this.props.canvasImage) {
     this.canvas.backgroundColor = this.props.canvasFill;
     this.canvas.renderAll();
-    console.log(this.props.canvasFill);
+    this.applyMockupColor();
 
 
-    const inputProductColor = this.siteLayout.inputColor.nativeElement;
-    inputProductColor.style.backgroundColor = this.props.canvasFill;
-    inputProductColor.value = this.props.canvasFill;
+    const inputProductColor = this.siteLayout.inputColor?.nativeElement;
+    if (inputProductColor) {
+      inputProductColor.style.backgroundColor = this.props.canvasFill;
+      inputProductColor.value = this.props.canvasFill;
+    }
     // this.siteLayout.IMG.nativeElement.innerHTML.backgroundColor = this.props.canvasFill;
 
     // this.canvas1.backgroundColor = this.props.canvasFill;
@@ -2716,10 +2719,72 @@ export class EditorPicComponent implements AfterViewInit {
 
       // this.canvas.renderAll();
     }
+    this.applyMockupColor();
 
   }
 
+  /*------------------------Фото футболки на модели------------------------*/
+
+  private mockup: MockupRenderer | null = null;
+  private mockupKey = '';
+
+  /** Фото на модели для выбранного изделия и бренда (своё у бренда, иначе общее) */
+  private findMockup(): { photo: string; mask: string } | null {
+    const layout = this.siteLayout as any;
+    const product = layout.products?.find((p) => p.type === this.props.canvasImage);
+    const list = product?.mockups || [];
+    const brand = layout.productBrands?.[layout.indexBrand];
+    return (brand && list.find((m) => String(m.brandId) === String(brand.id ?? brand._id)))
+      || list.find((m) => m.brandId == null) || null;
+  }
+
+  /** Перекрашивает футболку на фото: цвет — фоном холста, тени и фактура — слоем multiply поверх принта */
+  public applyMockupColor(): void {
+    if (!this.mockup || !this.canvas) { return; }
+    const bg = this.mockup.render(this.props.canvasFill || '#ffffff');
+    const opts = {
+      left: 0, top: 0, originX: 'left', originY: 'top',
+      scaleX: this.canvas.width / bg.width, scaleY: this.canvas.height / bg.height,
+    };
+    this.canvas.backgroundColor = null;
+    this.canvas.setBackgroundImage(new fabric.Image(bg, opts), () => {});
+    this.canvas.setOverlayImage(new fabric.Image(this.mockup.shade, { ...opts, globalCompositeOperation: 'multiply' }), () => {});
+    this.canvas.controlsAboveOverlay = true;
+    this.canvas.requestRenderAll();
+  }
+
   public setCanvasImage(): void {
+    const mock = this.findMockup();
+    if (mock) {
+      const key = mock.photo + '|' + mock.mask;
+      if (key === this.mockupKey && this.mockup) {
+        this.applyMockupColor();
+        return;
+      }
+      this.mockupKey = key;
+      MockupRenderer.load(mock.photo, mock.mask).then((r) => {
+        if (this.mockupKey !== key) { return; }
+        this.mockup = r;
+        this.applyMockupColor();
+      }).catch(() => {
+        // фото не загрузилось — показываем обычный трафарет
+        this.mockup = null;
+        this.mockupKey = '';
+        this.setStencilImage();
+      });
+      return;
+    }
+    this.mockup = null;
+    this.mockupKey = '';
+    this.setStencilImage();
+  }
+
+  /** Старый способ: трафарет поверх заливки цветом */
+  private setStencilImage(): void {
+    if (this.canvas.overlayImage) {
+      this.canvas.overlayImage = null;
+      this.canvas.backgroundColor = this.props.canvasFill;
+    }
 
     const image = this.props.canvasImage;
     this.canvas.setBackgroundImage(image,
@@ -3207,6 +3272,8 @@ export class EditorPicComponent implements AfterViewInit {
 
     this.canvas.backgroundImage = null;
     this.canvas.backgroundColor = null;
+    // слой теней фото на модели не должен попасть в файл для печати
+    this.canvas.overlayImage = null;
 
 
 

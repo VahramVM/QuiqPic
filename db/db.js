@@ -107,6 +107,18 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE INDEX IF NOT EXISTS idx_orders_user ON orders(user_id);
 CREATE INDEX IF NOT EXISTS idx_images_name ON images(name);
 
+-- Фото изделия на модели: фото + маска футболки (белое = футболка), для перекраски с тенями.
+-- brand_id = NULL — фото для всех брендов этого изделия.
+CREATE TABLE IF NOT EXISTS mockups (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  brand_id INTEGER REFERENCES brands(id) ON DELETE CASCADE,
+  photo TEXT NOT NULL,
+  mask TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_mockups_product ON mockups(product_id);
+
 -- Настройки магазина
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
@@ -148,8 +160,12 @@ export const toImage = (r) => r && { _id: String(r.id), id: r.id, name: r.name, 
 export const toProduct = (r) => r && {
   _id: String(r.id), id: r.id, name: r.name, type: r.type, type1: r.type1,
   hex: json(r.hex, []), size: json(r.size, {}), realSize: json(r.real_size, {}),
-  price: r.price, active: !!r.active, sort: r.sort,
+  price: r.price, active: !!r.active, sort: r.sort, mockups: mockupsFor(r.id),
 };
+
+export const toMockup = (r) => r && { id: r.id, productId: r.product_id, brandId: r.brand_id, photo: r.photo, mask: r.mask };
+
+const mockupsFor = (productId) => db.prepare('SELECT * FROM mockups WHERE product_id = ? ORDER BY brand_id IS NOT NULL, id').all(productId).map(toMockup);
 
 export const toBrand = (r) => r && {
   _id: String(r.id), id: r.id, name: r.name, hex: r.hex, linkeBrand: r.linke_brand, src: r.src,
