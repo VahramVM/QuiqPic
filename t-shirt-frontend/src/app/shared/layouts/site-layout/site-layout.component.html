@@ -44,6 +44,10 @@
                         </button>
                     }
                 </div>
+                <label class="qp-check">
+                    <input type="checkbox" class="filled-in" [checked]="canvas?.reliefOn" (change)="canvas.reliefOn = !canvas.reliefOn; canvas.setCanvasImage()">
+                    <span>Рельеф ткани на принте (складки и тени)</span>
+                </label>
                 <p class="qp-note">На изделиях с фото на модели цвет футболки меняется прямо на человеке — с тенями и складками ткани.</p>
             }
 

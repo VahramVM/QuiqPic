@@ -6,7 +6,7 @@ import { Injectable } from '@angular/core';
 import { SiteLayoutComponent } from '../shared/layouts/site-layout/site-layout.component';
 import { Products } from '../shared/interface';
 import { ProdutsService } from '../shared/layouts/servises/products.service';
-import { MockupRenderer } from '../shared/mockup/mockup-engine';
+import { MockupRenderer, loadImage, stencilToMockup } from '../shared/mockup/mockup-engine';
 
 // var svgToMiniDataURI = require('mini-svg-data-uri');
 // import 'jquery';
@@ -2774,9 +2774,45 @@ export class EditorPicComponent implements AfterViewInit {
       });
       return;
     }
+    // Нет фото на модели — строим рельеф (складки и тени) из трафарета изделия
+    const url = this.props.canvasImage;
+    if (url && this.reliefOn) {
+      const key = 'stencil|' + url;
+      if (key === this.mockupKey && this.mockup) {
+        this.applyMockupColor();
+        return;
+      }
+      this.mockupKey = key;
+      this.stencilRenderer(url).then((r) => {
+        if (this.mockupKey !== key) { return; }
+        this.mockup = r;
+        this.applyMockupColor();
+      }).catch(() => {
+        this.mockup = null;
+        this.mockupKey = '';
+        this.setStencilImage();
+      });
+      return;
+    }
     this.mockup = null;
     this.mockupKey = '';
     this.setStencilImage();
+  }
+
+  /** Рельеф ткани на принте (складки и тени ложатся на картинку). Можно выключить. */
+  public reliefOn = true;
+  private stencilCache = new Map<string, Promise<MockupRenderer>>();
+
+  private stencilRenderer(url: string): Promise<MockupRenderer> {
+    if (!this.stencilCache.has(url)) {
+      const p = loadImage(url).then((img) => {
+        const { photo, mask } = stencilToMockup(img);
+        return new MockupRenderer(photo, mask, undefined, undefined, 0);
+      });
+      p.catch(() => this.stencilCache.delete(url));
+      this.stencilCache.set(url, p);
+    }
+    return this.stencilCache.get(url);
   }
 
   /** Старый способ: трафарет поверх заливки цветом */
