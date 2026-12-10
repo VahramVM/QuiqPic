@@ -15,6 +15,13 @@ export class MainPageComponent {
 
   constructor(public auth: AuthServices, private router: Router) { }
 
+  /** Шаг в шапке: 1 — редактор, 2 — оформление, 3 — заказ и оплата */
+  get step(): number {
+    const url = this.router.url;
+    if (url.startsWith('/order')) { return url.startsWith('/orders') ? 3 : 2; }
+    return url.startsWith('/main') ? 1 : 0;
+  }
+
   public logOut() {
     this.auth.logout();
     this.router.navigate(['/main']);

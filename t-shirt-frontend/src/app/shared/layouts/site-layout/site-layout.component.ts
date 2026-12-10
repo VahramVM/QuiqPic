@@ -19,6 +19,7 @@ import { SizeFormatComponent } from './size-format/size-format.component';
 import { MainPageComponent } from '../../../main-page/main-page.component';
 import { OrderDatasService } from '../servises/order-datas.service';
 import { CarouselModule } from 'ngx-owl-carousel-o';
+import { ShopService } from '../../../shop/shop.service';
 
 
 
@@ -42,7 +43,8 @@ declare const $: any;
 export class SiteLayoutComponent implements AfterViewInit {
 
 
-  @ViewChild('canvas', { static: false }) canvas: EditorPicComponent;
+  @ViewChild('canvas', { static: true }) canvas: EditorPicComponent;
+  @ViewChild(SizeFormatComponent, { static: true }) sizeFormat: SizeFormatComponent;
   @ViewChild('imagePath') IMG: ElementRef;
   @ViewChild('coord') coord: ElementRef;
   @ViewChild('owlElement') owlElement: ElementRef;
@@ -220,14 +222,201 @@ export class SiteLayoutComponent implements AfterViewInit {
     private fontService: FontService,
     private dataService: DataService,
     private main: MainPageComponent,
-    private order: OrderDatasService
+    private order: OrderDatasService,
+    private shop: ShopService
   ) {
-
-
     this.initFromServer();
+    this.shop.config().subscribe((cfg) => {
+      this.formats = [...(cfg.formats || [])].reverse();
+      this.shippingPrice = cfg.shippingPrice || 0;
+      this.freeShippingFrom = cfg.freeShippingFrom || 0;
+    });
 
   }
 
+
+  // ───────────── Новый интерфейс редактора ─────────────
+
+  /** Какая панель открыта слева (на телефоне — нижний лист) */
+  public panel: 'product' | 'gallery' | 'text' | 'shapes' | 'filters' | 'order' = 'gallery';
+  public readonly tools = [
+    { id: 'product', label: 'Изделие', icon: 'M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3Z' },
+    { id: 'gallery', label: 'Галерея', icon: 'M4 5h16v14H4zM4 15l4-4 5 5 3-3 4 4M15 9h.01' },
+    { id: 'text', label: 'Текст', icon: 'M5 6V4h14v2M12 4v16m-3 0h6' },
+    { id: 'shapes', label: 'Фигуры', icon: 'M4 14h6v6H4zM17 4l4 7h-8zM17 21a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z' },
+    { id: 'filters', label: 'Фильтры', icon: 'M12 3v2m0 14v2M5 12H3m18 0h-2M7 7 5.6 5.6m12.8 12.8L17 17M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z' },
+    { id: 'order', label: 'Заказ', icon: 'M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0' },
+  ] as const;
+  public query = '';
+  public formats: { format: string; formatSize: number; formatPrise: number }[] = [];
+  public currentFormat = 'A4';
+  public shippingPrice = 0;
+  public freeShippingFrom = 0;
+  private readonly SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+  private readonly COLOR_NAMES: Record<string, string> = {
+    '#ffffff': 'белый', '#1c1c1c': 'чёрный', '#000000': 'чёрный', '#9e9e9e': 'серый', '#1f2a44': 'тёмно-синий',
+    '#c62828': 'красный', '#2e7d32': 'зелёный', '#f9a825': 'жёлтый', '#6a1b9a': 'фиолетовый', '#ef6c9a': 'розовый',
+    '#4fc3f7': 'голубой', '#e8dcc4': 'бежевый', '#6b6b47': 'хаки',
+  };
+
+  get panelTitle(): string { return this.tools.find((t) => t.id === this.panel)?.label || ''; }
+
+  get galleryImages(): Images[] {
+    const q = this.query.trim().toLowerCase();
+    return q ? this.images.filter((i: any) => String(i.name || '').toLowerCase().includes(q)) : this.images;
+  }
+
+  get currentProduct(): any {
+    return this.products.find((p) => p.type === this.canvas?.props?.canvasImage) || null;
+  }
+
+  get currentBrand(): any {
+    return this.indexBrand == null ? null : this.productBrands[this.indexBrand] || null;
+  }
+
+  get colorsView(): string[] {
+    const list = this.allColors ? this.arrColor : this.productBrandColors;
+    return list?.length ? list : (this.currentProduct?.hex || []);
+  }
+
+  get currentColor(): string {
+    return this.canvas?.props?.canvasFill || this.colorsView[0] || '#ffffff';
+  }
+
+  /** Размер доступен, если он есть у изделия и (если бренд выбран) у бренда */
+  get sizeOptions(): { name: string; available: boolean }[] {
+    const p = this.currentProduct?.size || {};
+    const b = this.currentBrand?.size;
+    return this.SIZES.map((name) => ({
+      name,
+      available: name in p && !p[name] && (!b || (name in b && !b[name])),
+    }));
+  }
+
+  get canSelectAct(): boolean { return !!this.canvas?.selected && this.canvas.selected.type !== 'group'; }
+
+  get itemPrice(): number { return (this.currentProduct?.price || 0) + (this.currentBrand?.priceExtra || 0); }
+  get printPrice(): number { return this.formats.find((f) => f.format === this.currentFormat)?.formatPrise || 0; }
+  get shipping(): number {
+    const sub = this.itemPrice + this.printPrice;
+    return this.freeShippingFrom && sub >= this.freeShippingFrom ? 0 : this.shippingPrice;
+  }
+  get total(): number { return this.itemPrice + this.printPrice + this.shipping; }
+
+  money(v: number): string {
+    return new Intl.NumberFormat('ru-RU').format(Math.round(v || 0)) + ' ֏';
+  }
+
+  colorName(hex: string): string {
+    return this.COLOR_NAMES[String(hex || '').toLowerCase()] || String(hex || '').toUpperCase();
+  }
+
+  pickTheme(name: string): void {
+    this.category = name;
+    this.query = '';
+    this.Themes();
+  }
+
+  /** Добавить принт из галереи на футболку */
+  pickImage(src: string): void {
+    this.toggle = true;
+    this.canvas.getImgPolaroid(src);
+  }
+
+  /** Своё фото: сразу кладём на футболку */
+  onUpload(e: Event): void {
+    const input = e.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) { return; }
+    const reader = new FileReader();
+    reader.onload = () => {
+      this.isOpasity = true;
+      this.toggle = true;
+      this.addImageOnCanvas(reader.result as string);
+      input.value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  addTextNow(): void {
+    if (!this.canvas.textString) { return; }
+    this.canvas.discardActiveObj();
+    this.addText();
+    this.expression = true;
+    this.toggle = true;
+    this.activatebutton = false;
+  }
+
+  selectProduct(p: any, i: number): void {
+    this.canvas.props.canvasImage = p.type;
+    this.canvas.props.canvasFill = this.productBrandColors[0];
+    this.allColors = true;
+    this.indexBrand = null;
+    this.orderDatas.productTypeName = p.name;
+    this.orderDatas.productColor = '';
+    this.indexBrandType = i;
+    this.setCanvasImage();
+    this.productsTypeColor();
+    this.fixSize();
+  }
+
+  selectBrand(b: any, i: number): void {
+    this.indexBrand = i;
+    this.allColors = false;
+    this.canvas.props.brandName = b.name;
+    this.orderDatas.brendName = b.name;
+    this.productBrandColor();
+    this.productBrandSize();
+    this.setCanvasImage();
+    this.productsTypeColor();
+    this.fixSize();
+  }
+
+  pickColor(c: string): void {
+    this.canvas.props.canvasFill = c;
+    this.orderDatas.productColor = c;
+    this.setCanvasFill();
+  }
+
+  pickSize(s: string): void {
+    this.orderDatas.productSize = s;
+    this.sizeValuePass(s);
+  }
+
+  /** Если выбранного размера нет у нового изделия/бренда — берём ближайший доступный */
+  private fixSize(): void {
+    const opts = this.sizeOptions;
+    if (opts.find((o) => o.name === this.orderDatas.productSize)?.available) { return; }
+    const pick = opts.find((o) => o.name === 'M' && o.available) || opts.find((o) => o.available);
+    if (pick) { this.pickSize(pick.name); }
+  }
+
+  /** Формат печати: меняет зону печати на футболке и цену */
+  setFormat(f: string): void {
+    this.currentFormat = f;
+    this.order.format = f;
+    const sf = this.sizeFormat;
+    if (!sf) { return; }
+    sf.formatValue = f;
+    sf.obj.topUpDown = ({ A3: -0.03, A4: -0.03, A5: 0.03, A6: 0.06 } as Record<string, number>)[f] ?? -0.03;
+    if (f === 'A3') { sf.formatA4V(); } else { sf.formatA4H(); }
+    sf.setformatScale();
+    this.dataService.formatVal = f;
+    sf.refresh();
+    // подогнать уже размещённый принт под новую зону (как при смене размера)
+    this.sizeValuePass(this.orderDatas.productSize);
+    for (const o of this.canvas.canvas.getObjects()) { this.canvas.fitIntoZone(o); }
+    this.canvas.canvas.discardActiveObject().renderAll();
+  }
+
+  /** «Оформить заказ»: сохраняем макет и файл печати и идём на оформление */
+  checkout(): void {
+    this.canvas.canvas.discardActiveObject().renderAll();
+    this.productOrderDatas();
+    this.sendMail();
+    this.order.format = this.currentFormat;
+    this.redirectToShop();
+  }
 
   activeSlides: SlidesOutputData;
 

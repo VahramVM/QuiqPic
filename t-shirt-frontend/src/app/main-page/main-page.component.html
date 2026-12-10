@@ -1,29 +1,43 @@
-<div class="full-width">
-    <div class="row">
-        <div class="toolNav1 col s12">
-            <nav class="topbar">
-                <div class="nav-wrapper indigo lighten-4">
-                    @if (preview) {
-                        <a class="back-link" (click)="redirectPreview()">
-                            <i class="material-icons">arrow_back</i><span class="hide-on-small-only">К редактору</span>
-                        </a>
-                    }
-                    <ul class="right links">
-                        <li routerLinkActive="active"><a routerLink="/main" title="Редактор"><i class="material-icons">brush</i><span class="hide-on-small-only">Редактор</span></a></li>
-                        <li routerLinkActive="active"><a routerLink="/my-orders" title="Мои заказы"><i class="material-icons">receipt</i><span class="hide-on-small-only">Мои заказы</span></a></li>
-                        @if (auth.isAdmin()) {
-                            <li><a routerLink="/admin" title="Админка"><i class="material-icons">settings</i><span class="hide-on-small-only">Админка</span></a></li>
-                        }
-                        @if (auth.isAuthenticated()) {
-                            <li><a (click)="logOut()" title="Выйти"><i class="material-icons">logout</i><span class="hide-on-small-only">Выйти</span></a></li>
-                        } @else {
-                            <li><a routerLink="/login" title="Войти"><i class="material-icons">person</i><span class="hide-on-small-only">Войти</span></a></li>
-                        }
-                    </ul>
-                </div>
-            </nav>
-        </div>
-    </div>
-</div>
+<header class="qp-top">
+    <a class="qp-logo" routerLink="/main" aria-label="QuiqPic — на главную">
+        <span class="qp-logo-mark">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c-.5 1.5-2 2.5-4 2.5S8.5 4.5 8 3Z"/></svg>
+        </span>
+        <span class="qp-logo-text">QuiqPic</span>
+    </a>
+
+    <nav class="qp-steps" aria-label="Шаги">
+        <span [class.on]="step === 1">1 · Дизайн</span>
+        <span [class.on]="step === 2">2 · Оформление</span>
+        <span [class.on]="step === 3">3 · Оплата</span>
+    </nav>
+
+    <div class="qp-top-gap"></div>
+
+    <nav class="qp-links" aria-label="Меню">
+        @if (step !== 1) {
+            <a routerLink="/main" (click)="preview = false" title="Редактор">
+                <i class="material-icons" aria-hidden="true">brush</i><span>Редактор</span>
+            </a>
+        }
+        <a routerLink="/my-orders" routerLinkActive="on" title="Мои заказы">
+            <i class="material-icons" aria-hidden="true">receipt_long</i><span>Мои заказы</span>
+        </a>
+        @if (auth.isAdmin()) {
+            <a routerLink="/admin" title="Админка">
+                <i class="material-icons" aria-hidden="true">settings</i><span>Админка</span>
+            </a>
+        }
+        @if (auth.isAuthenticated()) {
+            <a (click)="logOut()" title="Выйти" role="button" tabindex="0" (keydown.enter)="logOut()">
+                <i class="material-icons" aria-hidden="true">logout</i><span>Выйти</span>
+            </a>
+        } @else {
+            <a routerLink="/login" title="Войти">
+                <i class="material-icons" aria-hidden="true">person</i><span>Войти</span>
+            </a>
+        }
+    </nav>
+</header>
 
 <router-outlet></router-outlet>

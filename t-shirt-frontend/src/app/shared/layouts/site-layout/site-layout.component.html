@@ -1,1399 +1,295 @@
-<!-- Tools sideNav -->
-
-<!-- /Tools sideNav -->
-
-
-
-
 <router-outlet></router-outlet>
 
+<!-- Служебное поле: старый код галереи пишет сюда адрес выбранной картинки -->
+<div #imagePath class="divv" hidden></div>
 
-<!-- T-shirt display box with canvas and tool box -->
+<div class="qp" [class.qp-show-order]="panel === 'order'">
 
-<div class="full-width">
-
-    <div class="row">
-
-
-        <!-- T-shirt display box -->
-
-        <div class="col s12 m6 l3 xl2 offset-s1 offset-m3 offset-l2 offset-xl2">
-            <!-- <app-editor-pic #canvas></app-editor-pic> -->
-
-            <div class="imgBox">
-                <!-- <div class="imgBack embed-responsive" [ngStyle]="{'backgroundColor': [selectColor]}">
-                    <img class="imgFront" src="assets/img/Trafaret3.png" alt="oo">
-                </div> -->
-            </div>
+    <!-- Телефон: строка с изделием и ценой -->
+    <div class="qp-mbar">
+        <div class="qp-mbar-text">
+            <b>{{ currentProduct?.name || 'Футболка' }}</b>
+            <span>{{ currentBrand?.name || 'Бренд не выбран' }} · {{ orderDatas.productSize }} · {{ colorName(currentColor) }}</span>
         </div>
+        <button type="button" class="qp-btn qp-btn-primary qp-btn-sm" (click)="checkout()">
+            {{ money(total) }}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+    </div>
 
+    <!-- Панель инструментов (на телефоне — нижняя навигация) -->
+    <nav class="qp-rail" aria-label="Инструменты">
+        @for (t of tools; track t.id) {
+            <button type="button" class="qp-rail-btn" [class.on]="panel === t.id" [class.qp-mobile-only]="t.id === 'order'"
+                    [attr.aria-pressed]="panel === t.id" (click)="panel = t.id">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="t.icon"/></svg>
+                <span>{{ t.label }}</span>
+            </button>
+        }
+    </nav>
 
+    <!-- Боковая панель выбранного инструмента -->
+    <aside class="qp-panel" [attr.aria-label]="panelTitle">
+        <div class="qp-grip" aria-hidden="true"></div>
 
-        <!-- <div class="col ">Options</div> -->
-        <div class="col s12 m12 l12 xl12 offset-s0 offset-m0 offset-l0 offset-xl0" style="top: -0.2%;">
-            <div class="btn-group" style="position: absolute; z-index: 5; top: 0;" role="group" aria-label="...">
-                <!-- <button data-toggle="tooltip" data-placement="bottom" title="Delete element" type="button"
-                    class="btn btn-outline-danger remove" [disabled]="!canvas.selected"
-                    (click)="removeSelected(); isCarouselOpen = true ">
-                    <i class="large material-icons" aria-hidden="true">delete</i>
-                </button> -->
-                <button *ngIf="canvas.canvasCount !==0" data-toggle="tooltip" data-placement="bottom"
-                    title="Send to back" type="button" class="btn btn-small indigo lighten-3" style="height: 28px;"
-                    [disabled]="!canvas.selected || canvas.selected.type == 'group'" (click)="sendToBack();">
-                    <i class="large material-icons" aria-hidden="true">flip_to_back</i>
-                </button>
-                <button *ngIf="canvas.canvasCount !==0" data-toggle="tooltip" data-placement="bottom"
-                    title="Send to front" type="button" class="btn btn-small indigo lighten-3" style="height: 28px;"
-                    [disabled]="!canvas.selected || canvas.selected.type == 'group'" (click)="bringToFront();">
-                    <i class="large material-icons" aria-hidden="true">flip_to_front</i>
-                </button>
-                <button *ngIf="canvas.canvasCount !==0" data-toggle="tooltip" data-placement="bottom" title="Clone"
-                    type="button" class="btn btn-small indigo lighten-3" style="height: 28px;"
-                    [disabled]="!canvas.selected || canvas.selected.type == 'group'" (click)="clone();">
-                    <i class="large material-icons" aria-hidden="true">content_copy</i>
-                </button>
-                <button *ngIf="canvas.canvasCount !==0" class="btn-small indigo lighten-3"
-                    style="cursor: pointer; width: 80px; height: 28px;">
-                    <!-- <i class="small material-icons">{{formatValue}}</i> -->
-                    <p style="top: 50%; float:left; margin: 0; margin-left: -8px;  font-size: large; font-family: Arial, Helvetica, sans-serif; color: #ffffff;"
-                        for="">{{formatValue}}</p>
-                    <i style="margin-left: 10px;">
-                        <img [ngClass]="{horizontal : horVert, vertical : !horVert}" style="margin-top: 3%; display: inline-block;
-                    margin: 0px;
-                    cursor: pointer;
-                    border-radius: 5%;" src="../assets/img/oie_aHdWpUcmnmvA.png">
-                    </i>
-                </button>
+        @switch (panel) {
 
+            @case ('product') {
+                <div class="qp-panel-head"><h2>Изделие</h2></div>
+                <div class="qp-products">
+                    @for (p of products; track p.type; let i = $index) {
+                        <button type="button" class="qp-product" [class.on]="p.type === canvas?.props?.canvasImage" (click)="selectProduct(p, i)">
+                            <img [src]="p.type1 || p.type" alt="">
+                            <span>{{ p.name }}</span>
+                        </button>
+                    }
+                </div>
+                <p class="qp-note">На изделиях с фото на модели цвет футболки меняется прямо на человеке — с тенями и складками ткани.</p>
+            }
 
-                <button *ngIf="canvas.canvasCount === 0" data-toggle="tooltip" data-placement="bottom" title="Clone"
-                    type="button" class="btn-small #00e676" style="height: 28px;" (click)="isOpen = !isOpen">
-                    <i class="material-icons right" aria-hidden="true">cloud</i>
-                    Themes
-                </button>
+            @case ('gallery') {
+                <div class="qp-panel-head">
+                    <h2>Галерея</h2>
+                    <span class="qp-muted">{{ galleryImages.length }} принтов</span>
+                </div>
+                <label class="qp-search">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                    <span class="qp-sr">Поиск по галерее</span>
+                    <input type="search" placeholder="Тема или название" [(ngModel)]="query">
+                </label>
+                <div class="qp-chips">
+                    <button type="button" class="qp-chip" [class.on]="category === ''" (click)="pickTheme('')">Все</button>
+                    @for (c of categories; track c.name) {
+                        <button type="button" class="qp-chip" [class.on]="category === c.name" (click)="pickTheme(c.name)">{{ c.name }}</button>
+                    }
+                </div>
+                <div class="qp-art">
+                    @for (img of galleryImages; track img.imageSrc) {
+                        <button type="button" class="qp-art-tile" [title]="'Добавить на футболку: ' + (img.name || 'принт')" (click)="pickImage(img.imageSrc)">
+                            <img [src]="img.imageSrc" alt="" loading="lazy">
+                        </button>
+                    } @empty {
+                        <p class="qp-note">Ничего не найдено. Попробуйте другую тему.</p>
+                    }
+                </div>
+                <label class="qp-upload">
+                    <input type="file" accept="image/*" (change)="onUpload($event)">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4m0 0-4 4m4-4 4 4M4 20h16"/></svg>
+                    Загрузить своё фото
+                </label>
+            }
 
-                <div *ngIf="isOpasity === false" class="file-field input-field" style="height: 28px;">
-
-                    <button class="btn-small #00e676" *ngIf="isOpasity1">
-                        <i class="large material-icons">move_to_inbox</i>
-                        <input type="file" class="input images-item-upload"
-                            (change)="readUrl($event); routerlink();  isOpasity1 = false" multiple>
-                    </button>
+            @case ('text') {
+                <div class="qp-panel-head"><h2>Текст</h2></div>
+                <div class="qp-row">
+                    <label class="qp-field qp-grow">
+                        <span class="qp-label">Надпись</span>
+                        <input type="text" class="qp-input" placeholder="Ваш текст" [(ngModel)]="canvas.textString"
+                               (focus)="canvas.discardActiveObj()" (keydown.enter)="addTextNow()">
+                    </label>
+                    <button type="button" class="qp-btn qp-btn-primary" [disabled]="!canvas?.textString" (click)="addTextNow()">Добавить</button>
                 </div>
 
-                <div id="testImage" class="col s4 offset-s3" style="margin-top: -20px;">
-                    <img *ngIf="canvas.url" class="images-item-upload" [src]="canvas.url" style="width: 130px; "
-                        (click)="addImageOnCanvas(canvas.url); removeWhite(canvas.url); isOpasity = true; toggle = true">
-                    <!-- <div class="tabs tabs-fixed-width tab-demo ">
-                        <li class="tab"><a href="#test1"> tab
-                            </a></li>
+                <div class="qp-fieldset" [class.qp-off]="!canvas?.textEditor">
+                    <p class="qp-hint">{{ canvas?.textEditor ? 'Настройки выбранного текста' : 'Выберите текст на футболке, чтобы изменить его' }}</p>
+                    <div class="qp-row">
+                        <label class="qp-field qp-grow">
+                            <span class="qp-label">Шрифт</span>
+                            <select class="browser-default qp-input" [disabled]="!canvas?.textEditor" [(ngModel)]="canvas.props.fontFamily" (change)="setFontFamily()">
+                                <option value="helvetica">Helvetica</option>
+                                @for (font of fonts; track font.value) {
+                                    <option [value]="font.value" [style.font-family]="font.value">{{ font.name }}</option>
+                                }
+                            </select>
+                        </label>
+                        <label class="qp-field">
+                            <span class="qp-label">Цвет</span>
+                            <input type="text" class="qp-swatch-input" readonly [disabled]="!canvas?.textEditor" [cpPosition]="'bottom'"
+                                   [(colorPicker)]="canvas.props.fill" [style.background]="canvas.props.fill" (colorPickerChange)="setFill()"
+                                   aria-label="Цвет текста">
+                        </label>
                     </div>
-                    <a [routerLink]="[ '#test1' ]">name1</a>
-                    <a  href="#test1"  > name </a> -->
-                </div>
-
-                <!-- <button *ngIf="isOpasity" type="button" class="col s3 offset-s1 btn #ef5350 red lighten-1"
-                    (click)="removeWhite(canvas.url); isOpasity1 = true; isOpasity = false">
-                    <i aria-hidden="true"></i>
-                    Remove
-                </button> -->
-
-
-
-                <div *ngIf="isOpen;"
-                    style="overflow-y: scroll; max-width: 100%;
-                overflow-x: hidden; width: 250px; max-height: 300px; z-index: 1; margin-top: 5px; position: relative; padding: 10px 10px 0px 0px; background-color: #3d365a73">
-                    <div class="colorBox;  offset-m4 offset-l3 offset-xl5" style="margin: 0;"
-                        *ngFor="let categoryy of categories"
-                        (click)="category = categoryy.name; Themes(); funk(); isOpen = false">
-                        <div class="imageDiv" style="margin: -5px;">
-                            <p style="top: 50%; transform: translateY(-50%); margin: 0; left: 13px; position: relative; font-family: Arial, Helvetica, sans-serif; color: #ffffff;"
-                                for="">{{categoryy.name}}</p>
-                            <img class="imageBox" style="top:-45%; margin: 0; position: relative; margin-left: 80%;"
-                                [src]="categoryy.imageSrc" alt="">
-                        </div>
-                        <hr style="border: 1px solid rgba(255, 255, 255, 0.507)">
+                    <div class="qp-seg" role="group" aria-label="Начертание">
+                        <button type="button" [disabled]="!canvas?.textEditor" [class.on]="canvas?.props?.fontWeight" (click)="setBold()" title="Жирный"><i class="material-icons">format_bold</i></button>
+                        <button type="button" [disabled]="!canvas?.textEditor" [class.on]="canvas?.props?.fontStyle" (click)="setFontStyle()" title="Курсив"><i class="material-icons">format_italic</i></button>
+                        <button type="button" [disabled]="!canvas?.textEditor" (click)="setTextDecoration('underline')" title="Подчёркнутый"><i class="material-icons">format_underlined</i></button>
+                        <button type="button" [disabled]="!canvas?.textEditor" (click)="setTextDecoration('line-through')" title="Зачёркнутый"><i class="material-icons">strikethrough_s</i></button>
+                        <button type="button" [disabled]="!canvas?.textEditor" (click)="setTextDecoration('overline')" title="Линия сверху"><i class="material-icons">vertical_align_top</i></button>
+                        <button type="button" [disabled]="!canvas?.textEditor" [class.on]="canvas?.props?.textAlign === 'left'" (click)="setTextAlign('left')" title="По левому краю"><i class="material-icons">format_align_left</i></button>
+                        <button type="button" [disabled]="!canvas?.textEditor" [class.on]="canvas?.props?.textAlign === 'center'" (click)="setTextAlign('center')" title="По центру"><i class="material-icons">format_align_center</i></button>
                     </div>
-                </div>
-
-
-                <!-- <button data-toggle="tooltip" data-placement="bottom" title="Done" type="button"
-                    class="btn btn-small indigo lighten-3" style="height: 30px;"
-                    [disabled]="!canvas.selected || canvas.selected.type == 'group'"
-                    (click)="cleanSelect(); bob = true">
-                    <i class="small material-icons" aria-hidden="true">done_all</i>
-                </button> -->
-
-                <!-- <div class="btn-group" style="margin-top: 3%;">
-                    <button id="draw" type="button" data-toggle="tooltip" data-placement="bottom" title="Paint"
-                        class="btn btn-small outline-primary" [(colorPicker)]="canvas.props.drawFill"
-                        (click)="canvasDrawing('draw'); canvas.defoultUpdate(); isCarouselOpen = false">
-                        <i class="small material-icons" aria-hidden="true">draw</i>
-                    </button>
-
-                    <button id="draw" type="button" data-toggle="tooltip" data-placement="bottom" title="Brush"
-                        class="btn btn-small outline-primary" [(colorPicker)]="canvas.props.drawFill"
-                        (click)="canvasDrawing('spray'); canvas.defoultUpdate(); isCarouselOpen = false">
-                        <i class="small material-icons" aria-hidden="true">draw</i>
-                    </button>
-                </div> -->
-
-
-            </div>
-
-        </div>
-
-
-        <div *ngIf="canvas.canvasCount !== 0" class="cleanApply">
-            <button data-toggle="tooltip" data-placement="bottom" title="Clean Canvas" type="button"
-                class="btn btn-danger" (click)="confirmClear(); isCarouselOpen = true">
-                <i aria-hidden="true"></i> Очистить
-            </button>
-            <button data-toggle="tooltip" data-placement="bottom" title="Перейти к оформлению заказа" type="button" class="btn btn-danger"
-                (click)="canvas.canvas.discardActiveObject().renderAll(); productOrderDatas(); sendMail(); redirectToShop();">
-                <i aria-hidden="true"></i> Заказать
-            </button>
-        </div>
-
-
-        <!-- buttons for export image and clean canvas -->
-
-        <!-- <div class="full-with">
-            <div class="row">
-                <div class="col offset-s1 offset-m2 offset-l1 offset-xl1"
-                    style="position: absolute; top: 570px; z-index: 1;">
-                    <button id="exp" data-toggle="tooltip" data-placement="bottom" title="Export to image" type="button"
-                        class="btn btn-primary" (click)="rasterize(); ">
-                        <i class="fa fa-download" aria-hidden="true"></i> Export to image</button>
-                    <button data-toggle="tooltip" data-placement="bottom" title="Export to SVG" type="button"
-                        class="btn btn-primary" (click)="rasterizeSVG();">
-                        <i class="fa fa-download" aria-hidden="true"></i> Export to SVG</button>
-                    <button data-toggle="tooltip" data-placement="bottom" title="Save in localStorage" type="button"
-                        class="btn btn-primary" (click)="saveCanvasToJSON();">
-                        <i class="fa fa-save" aria-hidden="true"></i> Save local</button>
-                    <button data-toggle="tooltip" data-placement="bottom" title="Load from localStorage" type="button"
-                        class="btn btn-primary" (click)="loadCanvasFromJSON();">
-                        <i class="fa fa-save" aria-hidden="true"></i> Load local</button>
-                    <button data-toggle="tooltip" data-placement="bottom" title="Clean Canvas" type="button"
-                        class="btn btn-danger" (click)="confirmClear();">
-                        <i class="fa fa-ban" aria-hidden="true"></i> Clean</button>
-                    <button data-toggle="tooltip" data-placement="bottom" title="Clean Canvas" type="button"
-                        class="btn btn-danger" (click)="sendMail();">
-                        <i class="fa fa-ban" aria-hidden="true"></i> Test</button>
-
-                </div>
-            </div>
-        </div> -->
-
-        <!-- <img id="imgg" src="https://cdn1.iconfinder.com/data/icons/ui-color/512/Untitled-12-128.png" class="deleteBtn" style="position:absolute;top:' + 'px;left:' + 'px;cursor:pointer;width:20px;height:20px;"/> -->
-
-        <!-- /buttons for export image and clean canvas -->
-
-        <!-- /T-shirt display box -->
-
-
-        <div #imagePath class="divv" style="display: none;"></div>
-
-        <div class="col offset-s1 offset-m4 offset-l3 offset-xl6"
-            style="margin-top: 2%; position: absolute; z-index: 1;">
-            <!-- || canvas.textEditor || canvas.figureEditor -->
-            <!-- <button data-toggle="tooltip" (click)="selectPicture();  canvas.defoultUpdate();  isCarouselOpen = false "
-                *ngIf="canvas.canvasCount === 0 " class="but btn-small #00e676 green accent-4 black-text">
-                <i class="check material-icons">check</i>
-            </button>
-            <button data-toggle="tooltip" (click)="removeSelected(); isCarouselOpen = true "
-                *ngIf="canvas.canvasCount !== 0  " class="but btn-small #e57373 red lighten-1">
-                <i class="large material-icons">delete</i>
-            </button> -->
-
-
-            <!-- <button *ngIf="canvas.canvasCount === 0" class="btn-small #00e676"
-                style="margin-left: 55px; margin-top: 10px;" (click)="isOpen = !isOpen">
-                <i class="material-icons right">cloud</i>
-                Themes
-            </button>
-
-            <div *ngIf="isOpen;"
-                style="overflow-y: scroll; max-width: 100%;
-                overflow-x: hidden; width: 250px; max-height: 300px; z-index: 1; margin-top: 5px; position: relative; padding: 10px 10px 0px 0px; background-color: #3d365a73">
-                <div class="colorBox;  offset-m4 offset-l3 offset-xl5" style="margin: 0;"
-                    *ngFor="let categoryy of categories"
-                    (click)="category = categoryy.name; Themes(); funk(); isOpen = false">
-                    <div class="imageDiv" style="margin: -5px;">
-                        <p style="top: 50%; transform: translateY(-50%); margin: 0; left: 13px; position: relative; font-family: Arial, Helvetica, sans-serif; color: #ffffff;"
-                            for="">{{categoryy.name}}</p>
-                        <img class="imageBox" style="top:-45%; margin: 0; position: relative; margin-left: 80%;"
-                            [src]="categoryy.imageSrc" alt="">
+                    <label class="qp-range">
+                        <span class="qp-label">Прозрачность <b>{{ canvas?.props?.opacity }}</b></span>
+                        <input type="range" [disabled]="!canvas?.textEditor" [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
+                    </label>
+                    <label class="qp-range">
+                        <span class="qp-label">Расстояние между буквами <b>{{ canvas?.props?.charSpacing }}</b></span>
+                        <input type="range" [disabled]="!canvas?.textEditor" step="10" min="-200" max="300" [(ngModel)]="canvas.props.charSpacing" (ngModelChange)="setCharSpacing()">
+                    </label>
+                    <div class="qp-seg qp-seg-text" role="radiogroup" aria-label="Форма текста">
+                        <button type="button" role="radio" [attr.aria-checked]="canvas?.props?.textCurved === 1" [class.on]="canvas?.props?.textCurved === 1"
+                                (click)="canvas.props.textCurved = 1; canvas.reRender()">Прямой</button>
+                        <button type="button" role="radio" [attr.aria-checked]="canvas?.props?.textCurved !== 1" [class.on]="canvas?.props?.textCurved !== 1"
+                                [disabled]="canvas?.canvasCount > 1" (click)="canvas.props.textCurved = 2; canvas.reRender1(); canvas.props.diametr = 300">Дугой</button>
                     </div>
-                    <hr style="border: 1px solid rgba(255, 255, 255, 0.507)">
+                    @if (canvas?.props?.textCurved !== 1 && canvas?.canvasCount < 2) {
+                        <label class="qp-range">
+                            <span class="qp-label">Изгиб</span>
+                            <input type="range" step="3" min="80" max="300" [(ngModel)]="canvas.props.diametr" (ngModelChange)="canvas.addText()">
+                        </label>
+                    }
+                    @if (canvas?.props?.textCurved !== 1 && canvas?.props?.diametr < 300) {
+                        <label class="qp-range">
+                            <span class="qp-label">Размер шрифта</span>
+                            <input type="range" step="1" min="1" max="80" [(ngModel)]="canvas.props.fontSize" (ngModelChange)="setFontSize()">
+                        </label>
+                    }
                 </div>
-            </div> -->
+                <label class="qp-check">
+                    <input type="checkbox" class="filled-in" [checked]="shadowText" (change)="shadowText = !shadowText">
+                    <span>Тень у нового текста</span>
+                </label>
+            }
 
+            @case ('shapes') {
+                <div class="qp-panel-head"><h2>Фигуры</h2></div>
+                <div class="qp-shapes">
+                    <button type="button" (click)="addFigure('square'); toggle = true" title="Квадрат"><span class="qp-shape qp-shape-sq"></span>Квадрат</button>
+                    <button type="button" (click)="addFigure('triangle'); toggle = true" title="Треугольник"><span class="qp-shape qp-shape-tr"></span>Треугольник</button>
+                    <button type="button" (click)="addFigure('circle'); toggle = true" title="Круг"><span class="qp-shape qp-shape-ci"></span>Круг</button>
+                </div>
+                @if (canvas?.selected && canvas.selected.type !== 'group' && canvas.figureEditor) {
+                    <div class="qp-fieldset">
+                        <p class="qp-hint">Настройки выбранной фигуры</p>
+                        <label class="qp-field">
+                            <span class="qp-label">Цвет</span>
+                            <input type="text" class="qp-swatch-input" readonly [cpPosition]="'bottom'" [(colorPicker)]="canvas.props.fill"
+                                   [style.background]="canvas.props.fill" (colorPickerChange)="setFill()" aria-label="Цвет фигуры">
+                        </label>
+                        <label class="qp-range">
+                            <span class="qp-label">Прозрачность <b>{{ canvas.props.opacity }}</b></span>
+                            <input type="range" [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
+                        </label>
+                    </div>
+                } @else {
+                    <p class="qp-note">Нажмите на фигуру, чтобы добавить её. Выберите фигуру на футболке, чтобы поменять цвет.</p>
+                }
+            }
 
+            @case ('filters') {
+                <div class="qp-panel-head"><h2>Фильтры</h2></div>
+                <app-photo-filters [editor]="canvas"></app-photo-filters>
+                <label class="qp-check">
+                    <input type="checkbox" class="filled-in" [checked]="shadow" [disabled]="canvas?.canvasCount === 0" (change)="shadow = !shadow">
+                    <span>Тень у картинки</span>
+                </label>
+            }
+        }
+    </aside>
 
-            <!-- <img *ngIf="canvas.canvasCount !== 0" width="100" height="100" [src]="categories[1].imageSrc" alt=""> -->
-
-
-
-            <!-- <select>
-                <option *ngFor="let answer of categories;">{{answer.id}} {{answer.name}}</option>
-            </select> -->
-
-
-
-            <!-- <div #coord style="margin-left: -40px; margin-top: 0px;"> {{imageCoordy}}sm</div>
-            <div #coord style="margin-left: -40px; margin-top: 0px;"> {{imageCoordx}}sm</div>
-
-            <div #coord style="margin-left: -40px; margin-top: 0px;"> {{imgWith}}sm</div>
-            <div #coord style="margin-left: -40px; margin-top: 0px;"> {{imgHeigt}}sm</div> -->
-
-
-
-            <!-- <button [disabled]="!canvas.selected || canvas.selected == 'rect'" class="removePicBut btn #f44336 red lighten-1 black-text"
-                (click)="removeSelected(); isCarouselOpen = true; bob = false"> <i
-                    class="large material-icons">delete</i>
-            </button> -->
+    <!-- Сцена с футболкой -->
+    <main class="qp-stage">
+        <div class="qp-actions" role="toolbar" aria-label="Действия с выбранным элементом">
+            <button type="button" title="Назад" aria-label="Переместить назад" [disabled]="!canSelectAct" (click)="sendToBack()">
+                <i class="material-icons" aria-hidden="true">flip_to_back</i>
+            </button>
+            <button type="button" title="Вперёд" aria-label="Переместить вперёд" [disabled]="!canSelectAct" (click)="bringToFront()">
+                <i class="material-icons" aria-hidden="true">flip_to_front</i>
+            </button>
+            <button type="button" title="Дублировать" aria-label="Дублировать" [disabled]="!canSelectAct" (click)="clone()">
+                <i class="material-icons" aria-hidden="true">content_copy</i>
+            </button>
+            <button type="button" class="qp-danger" title="Удалить" aria-label="Удалить выбранное" [disabled]="!canvas?.selected" (click)="removeSelected()">
+                <i class="material-icons" aria-hidden="true">delete_outline</i>
+            </button>
+            <span class="qp-actions-sep" aria-hidden="true"></span>
+            <button type="button" class="qp-danger qp-actions-text" title="Очистить всю футболку" [disabled]="!canvas?.canvasCount" (click)="confirmClear()">
+                Очистить
+            </button>
         </div>
 
-
-        <!-- opasityshadow -->
-
-        <!-- <div *ngIf="canvas.canvasCount !== 0"
-            style="margin-left: 25%; position: absolute; margin-top: 120%; z-index: 3;">
-            <div style="z-index: 10;">
-                <input type="range" [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
-            </div>
-            <label style="margin-top: -40px; margin-left: 160px; position: absolute; cursor:pointer; z-index: 10;">
-                <input id="shadowSVG" type="checkbox" (change)="shadowSVG = !shadowSVG;" class="filled-in" />
-                <i class="fa fa-cloud" style="font-size:40px; color:#009688;text-shadow:12px 8px 4px #4d4a4a;"></i>
-            </label>
-        </div> -->
-
-
-        <!-- <owl-carousel [options]="SlideOptions" [items]="images" [carouselClasses]="['owl-theme', 'sliding']" >
-            <div class="item" *ngFor="let img of Images">
-            <div style="align-content: center">
-            <img style="height: 260px;width:100%"src={{img}}/>
-            </div>
-            </div>
-            </owl-carousel>   -->
-
-        <div class="canvas" [ngStyle]="{'left.px' : canvasCenteredPosition}">
+        <div class="qp-canvas">
             <app-editor-pic #canvas></app-editor-pic>
-
             <app-size-format></app-size-format>
-
-
         </div>
 
+        <p class="qp-stage-hint">
+            @if (!canvas?.canvasCount) {
+                Выберите принт в галерее или загрузите своё фото
+            } @else {
+                Тяните за углы — принт не выйдет за зону печати
+            }
+        </p>
+    </main>
 
-
-
-        <!-- <h1>{{categories[0].imageSrc}}</h1>
-        <div class="owl-carousel owl-theme">
-            <div *ngFor="let i of categories;" class="item">
-                <div >
-                    <h4>{{i._id}}</h4>
-                </div>
-            </div>
-        </div> -->
-
-        <!-- <div class="owl-carousel owl-theme selectPic col s12 m12 l8 xl8 offset-s0 offset-m0 offset-l0 offset-xl0">
-            <div class="item" *ngFor="let image of images; let i = index;">
-                <img src={{image.imageSrc}} style="width: 25%; margin-left: 32%;">
-                {{image.imageSrc}}
-            </div>
-        </div> -->
-
-
-
-        <div (window:resize)="onResize($event)" [ngClass]="{'class1': toggle === true}"
-            style="position: absolute; z-index: 0; top: 35%;"
-            class="owlCarousel mobile owl-theme selectPic col s12 m12 l8 xl8 offset-s0 offset-m0 offset-l0 offset-xl0">
-            <owl-carousel-o id="myCarousel" #owlElement [options]="customOptions" (translated)="getPassedData($event)">
-
-                <ng-container *ngFor="let image of images">
-                    <ng-template carouselSlide [id]="image.id">
-                        <div class="mobileImageLeft" style="margin-left: 22%;">
-
-                            <img [src]="image.imageSrc">
-                            <button data-toggle="tooltip" style="margin-top: 0px;"
-                                (click)="selectPicture(); isCarouselOpen = false " *ngIf="canvas.canvasCount === 0 "
-                                class="but btn-small #00e676 green accent-4 black-text">
-                                <i style="margin-left: -9px; margin-top: -0px;" class="check material-icons">check</i>
-                            </button>
-
-                        </div>
-
-                    </ng-template>
-                </ng-container>
-                <ng-template carouselSlide id="image.id">
-                    <!-- <div style="width: 70%; height: auto; margin-left: 18%">
-                        <img src="images[0].imageSrc">
-                    </div> -->
-                </ng-template>
-            </owl-carousel-o>
+    <!-- Параметры и заказ -->
+    <aside class="qp-aside" aria-label="Параметры и заказ">
+        <div>
+            <div class="qp-muted qp-small">{{ currentBrand?.name || 'Бренд не выбран' }}</div>
+            <h2 class="qp-title">{{ currentProduct?.name || 'Футболка' }}</h2>
         </div>
 
-
-        <div *ngIf="checkWith"
-            style="overflow-y: scroll; width: 100%;  max-width: 100%; overflow-x: hidden; max-height: 400px; position: absolute;  overflow-x: hidden;  margin-top: 130%;">
-            <div style="background-color:rgb(228, 232, 243); height: 580px; overflow-y: hidden; overflow-x: hidden;"
-                id="nav-mobile" class="center-align hide-on-med-and-up ">
-                <ul class="tabs tabs-fixed-width tab-demo z-depth-1"
-                    style="height: 40px; background-color:rgb(255, 255, 255);">
-                    <li class="tab"><a id="ilo" href="#futerSide1"> <i class="small material-icons"
-                                [ngStyle]="{'padding-top': '3px'}">color_lens</i>
-                        </a></li>
-                    <li class="tab"><a href="#futerSide2"> <i class="small material-icons"
-                                [ngStyle]="{'padding-top': '3px'}">photo</i>
-                        </a></li>
-                    <li class="tab"><a href="#futerSide3"> <i class="small material-icons"
-                                [ngStyle]="{'padding-top': '3px'}">text_formaty</i>
-                        </a></li>
-                </ul>
-
-                <div id="futerSide1" class="col s12 offset-s0">
-
-                    <div class="colorConteiner left-align">
-                        <!-- <button type="button" class="colorButton" (click)="isOpen = !isOpen" cdkOverlayOrigin
-                            [style.background]="selectColor || 'none'">Color</button> -->
-
-                        <!-- <ng-template #display>
-                            Select color
-                        </ng-template> -->
-
-
-                        <div
-                            style="overflow-y: scroll; max-width: 100%; overflow-x: hidden; max-height: 400px; margin-top: 2%;">
-                            <div class="card-panel hoverable " style="margin-top: 3%; margin-right: 0%;" id="show"
-                                *ngFor="let imageProduct of products; let i = index" (click)="
-                                canvas.props.canvasImage = imageProduct.type;
-                                canvas.props.canvasFill = productBrandColors[0];
-                                allColors = true;
-                                orderDatas.productTypeName = imageProduct.name;
-                                orderDatas.productColor = '';
-                                indexBrandType = i;
-                                setCanvasImage();
-                                productsTypeColor();" (colorPickerChange)="setCanvasFill()">
-                                <img class="productType" [src]="imageProduct.type1">
-                                <p style="margin-top: -40%; margin-left: -30%;">{{imageProduct.name}}</p>
-                                <!-- [style.background]="canvas.props.canvasFill" [value]="canvas.props.canvasFill" -->
-                            </div> <br>
-                        </div>
-
-                        <!-- <div class="card small" *ngFor="let imageProduct of products"
-                                    (click)="canvas.props.canvasImage = imageProduct.type; setCanvasImage()"
-                                    (colorPickerChange)="setCanvasFill()">
-                                    <div class="card-image waves-effect waves-block waves-light">
-                                        <img class="activator" [src]="imageProduct.type">
-                                    </div>
-                                    <div class="card-content">
-                                        <span class="card-title activator grey-text text-darken-4">Card Title<i
-                                                class="material-icons right">more_vert</i></span>
-                                        <p><a href="#">This is a link</a></p>
-                                    </div>
-                                    <div class="card-reveal">
-                                        <span class="card-title grey-text text-darken-4">Card Title<i
-                                                class="material-icons right">close</i></span>
-                                        <p>Here is some more information about this product that is only revealed once
-                                            clicked on.</p>
-                                    </div>
-                                </div> -->
-
-
-
-                        <div style="margin-top: 5%;" class="card">
-                            <div class="card-content" style="height: 120px; width: 100%;">
-                                <a
-                                    [href]="indexBrand === null ? productBrands[0]?.linkeBrand : productBrands[indexBrand]?.linkeBrand">
-                                    <img style="width: 40%; height: auto;  display: flex;
-                                    justify-content: center; margin-top: 0%;
-                                    align-items: center;" class="activator"
-                                        [src]="indexBrand === null ? productBrands[0]?.src: productBrands[indexBrand]?.src">
-                                </a>
-                            </div>
-                            <br>
-                            <div class="card-tabs">
-
-                                <ul class="tabs tabs-fixed-width">
-                                    <li *ngFor="let productBrand of productBrands; let i = index" (click)="indexBrand = i; allColors = false;
-                                            canvas.props.brandName = productBrand.name;
-                                            orderDatas.brendName = productBrand.name;
-                                            productBrandColor();
-                                            productBrandSize();
-                                            setCanvasImage();
-                                            productsTypeColor();
-                                            " class="tab"><a href="#test1[i]">{{productBrand.name}}</a>
-                                    </li>
-                                    <!-- <li class="tab"><a class="active" href="#test5">Test 2</a></li>
-                                    <li class="tab"><a href="#test6">Test 3</a></li> -->
-                                </ul>
-                            </div>
-                            <div class="card-content grey lighten-4">
-                                <div style="margin-top: 0%;" class="" role="dialog" aria-label="Color picker">
-                                    <div *ngIf="allColors">
-                                        <div class="card-panel hoverable" *ngFor="let color of arrColor" role="option"
-                                            [style.background]="color" [attr.aria-selected]="color == selectColor"
-                                            (click)="
-                                            canvas.props.canvasFill = color;
-                                            orderDatas.productColor = color;
-                                            setCanvasFill()" (colorPickerChange)="setCanvasFill()">
-                                        </div>
-                                    </div>
-                                    <div *ngIf="!allColors">
-                                        <div class="card-panel hoverable" *ngFor="let colorBrand of productBrandColors"
-                                            role="option" [style.background]="colorBrand"
-                                            [attr.aria-selected]="colorBrand == selectColor" (click)="
-                                            canvas.props.canvasFill = colorBrand;
-                                            orderDatas.productColor = colorBrand;
-                                            setCanvasFill()">
-                                        </div>
-                                    </div>
-
-                                    <div style="margin-top: 5%;" class="row">
-                                        <label *ngFor="let size of productBrandSizes | keyvalue:ret; let i = index;"
-                                            class="col s5 m3 l2 offset-s0 offset-m0 offset-l0">
-                                            <input (click)="orderDatas.productSize = size.key; sizeValuePass(size.key)"
-                                                [disabled]="size.value" type="radio" name="sizeKey" value="big"
-                                                [checked]="orderDatas.productSize === '' ? size.key === 'M' : size.key === orderDatas.productSize">
-                                            <div style="font-size: 120%; text-align: center; width: 120%;">
-                                                <b> {{size.key}} </b>
-                                            </div>
-                                        </label>
-
-                                    </div>
-
-
-                                </div>
-
-
-                                <!-- <div class="card-panel hoverable" *ngFor="let imageProduct of products"
-                                    (click)="canvas.props.canvasImage = imageProduct.type; setCanvasImage()"
-                                    (colorPickerChange)="setCanvasFill()">
-                                    <img [src]="imageProduct.type" style="width: 15%; margin-left: 8%;"
-                                        [alt]="imageProduct.alt" [title]="imageProduct.title"> op
-
-                                </div> -->
-
-
-
-
-                                <!-- <div class="custom-item-title">Background Image (url)</div> -->
-                                <!-- <div class="custom-item-body">
-                                        <input type="text" class="form-control" placeholder="http://example.jpg"
-                                            [(ngModel)]="canvas.props.canvasImage" (keyup)="setCanvasImage()">
-                                    </div> -->
-                            </div>
-                        </div>
-
-                    </div>
-
-
-                    <div class="col s12" *ngIf="!canvas.selected">
-                        <!-- <div class="card-header">Canvas</div> -->
-                        <div class="card-body">
-                            <div class="custom-item" *ngIf="canvas.props.canvasImage">
-                                <!-- <div class="custom-item-title">Background Color</div> -->
-                                <div class="custom-item-body">
-
-                                    <input #inputColor type="text" class="form-control" [cpPosition]="'bottom'"
-                                        [(colorPicker)]="canvas.props.canvasFill"
-                                        [style.background]="canvas.props.canvasFill" [value]="canvas.props.canvasFill"
-                                        (colorPickerChange)="setCanvasFill()">
-                                </div>
-                            </div>
-                            <div class="custom-item">
-                                <div class="custom-item-title">Background Image (url)</div>
-                                <div class="custom-item-body">
-                                    <input type="text" class="form-control" placeholder="http://example.jpg"
-                                        [(ngModel)]="canvas.props.canvasImage" (keyup)="setCanvasImage()">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
+        @if (productBrands.length) {
+            <fieldset class="qp-group">
+                <legend>Бренд</legend>
+                <div class="qp-pills">
+                    @for (b of productBrands; track b.name; let i = $index) {
+                        <button type="button" class="qp-pill" [class.on]="indexBrand === i" [attr.aria-pressed]="indexBrand === i" (click)="selectBrand(b, i)">
+                            {{ b.name }}
+                            @if (b.priceExtra) { <small>+{{ money(b.priceExtra) }}</small> }
+                        </button>
+                    }
                 </div>
+            </fieldset>
+        }
 
-                <div id="futerSide2" class="active row">
-
-                    <!-- Фильтры fabric.js для выбранной картинки -->
-                    <app-photo-filters class="col s12" [editor]="canvas"></app-photo-filters>
-                    <br>
-                    <label class="col s3 offset-s0;" style="margin-top: 10px; cursor:pointer">
-                        <input id="shadow" type="checkbox" (change)="shadow
-                         = !shadow" class="filled-in" [disabled]="canvas.canvasCount == 0" />
-                        <i class="fa fa-cloud"
-                            style="font-size:40px; color:#009688;text-shadow:12px 8px 4px #4d4a4a;"></i>
-                    </label>
-                    <!-- /Filters imges -->
-
-
-                    <div style="background-color:rgb(228, 232, 243); padding-top: 10px;" id="nav-mobile"
-                        class="tabBox center-align hide-on-med-and-up col s12">
-                        <ul class="tabs tabs-fixed-width tab-demo z-depth-1" style="height: 40px;">
-                            <li class="tab"><a class="active" href="#tab11"> <i class="small material-icons"
-                                        [ngStyle]="{'padding-top': '4px'}">monochrome_photos</i>
-                                </a></li>
-                            <li class="tab"><a href="#tab22"> <i class="small material-icons"
-                                        [ngStyle]="{'padding-top': '4px'}">extension</i>
-                                </a></li>
-                            <li class="tab"><a href="#tab33"> <i class="small material-icons"
-                                        [ngStyle]="{'padding-top': '4px'}">text_format</i>
-                                </a></li>
-                        </ul>
-                    </div>
-                    <div id="tab11">
-                        <div class="">
-                            <!-- <input type="file"  (change)="readUrl($event);"> -->
-                            <div class="file-field input-field col s12">
-                                <div *ngIf="isOpasity1" (click)="addImageOnCanvas(canvas.url); "
-                                    style="border-style: dashed; opacity: 0.4; margin-top: 0px;">
-                                    <i class="large material-icons" [ngStyle]="{'padding-top': '4px'}">move_to_inbox</i>
-                                    <input type="file" class="input"
-                                        (change)="readUrl($event); routerlink();   isOpasity1 = false" multiple>
-                                </div>
-                            </div>
-                            <!-- </input type="file"  (change)="readUrl($event);"> -->
-
-                            <!-- <img class="card-header">Upload image -->
-                            <div id="testImage" class="col s4 offset-s3" style="margin-top: -20px;">
-                                <img *ngIf="canvas.url" class="images-item-upload" [src]="canvas.url"
-                                    style="width: 130px; "
-                                    (click)="addImageOnCanvas(canvas.url);  isOpasity = true; toggle = true">
-                                <!-- <div class="tabs tabs-fixed-width tab-demo ">
-                                    <li class="tab"><a href="#test1"> tab
-                                        </a></li>
-                                </div>
-                                <a [routerLink]="[ '#test1' ]">name1</a>
-                                <a  href="#test1"  > name </a> -->
-                            </div>
-                            <button *ngIf="isOpasity" type="button" class="col s3 offset-s1 btn #ef5350 red lighten-1"
-                                (click)="removeWhite(canvas.url); isOpasity1 = true; isOpasity = false">
-                                <i aria-hidden="true"></i>
-                                Remove
-                            </button>
-                            <!-- </img class="card-header">Upload image -->
-
-                            <div class="col s12 offset-s0"
-                                *ngIf="isOpasity && canvas.selected && canvas.selected.type != 'group'">
-
-                                <div class="col s12 offset-s0" style="padding-top: 0px;">
-                                    <div class="col s2">Opacity</div>
-                                    <div class="col s8">
-                                        <input type="range" [(ngModel)]="canvas.props.opacity"
-                                            (ngModelChange)="setOpacity()">
-                                    </div>
-                                    <div>{{canvas.props.opacity}}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="tab22" class="row">
-
-                        <!-- <div class="card-header">Add figure</div> -->
-                        <div style="margin-left: 60px; width: 280px; margin-top: 350px; " role="group" aria-label="...">
-
-                            <img class="col s3" id="square" (click)="addFigure('square'); toggle = true ;" width="40px"
-                                height="55px" src="../assets/img/square.png" alt="">
-
-                            <img class="col s3" id="triangle" (click)="addFigure('triangle'); toggle = true;"
-                                width="45px" height="55px" src="../assets/img/threeangle.png" ciricle.png alt="">
-
-                            <img class="col s3" id="circle" (click)="addFigure('circle'); toggle = true;" width="40px"
-                                height="55px" src="../assets/img/ciricle.png" alt="">
-
-                        </div>
-
-                        <div class="col s12 offset-s0" *ngIf="canvas.selected && canvas.selected.type != 'group'">
-
-                            <div class="col s2">Opacity</div>
-                            <div class="col s8">
-                                <input type="range" [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
-                            </div>
-                            <div>{{canvas.props.opacity}}</div>
-
-
-                            <div class="col s10 offset-s0"
-                                *ngIf="canvas.selected && canvas.textEditor || canvas.selected && canvas.figureEditor">
-                                <div class="col s2" style="padding-top: 0px;">Fill</div>
-
-                                <div class="col s8">
-                                    <input type="text" class="form-control" style="height:20px; top: 5px;"
-                                        [cpPosition]="'top'" [(colorPicker)]="canvas.props.fill"
-                                        [style.background]="canvas.props.fill" [value]="canvas.props.fill"
-                                        (colorPickerChange)="setFill()">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="tab33" class="col s12">3</div>
-
-                </div>
-
-                <div id="futerSide3" class="col s12">
-                    <!-- Add text for T-shirt with tools -->
-
-                    <div class="row">
-
-                        <div style="margin-top: 20px; float:left">
-                            <div class="input-field col s3" style="margin-top: 5px">
-                                <button data-toggle="tooltip" data-placement="bottom" title="Done" type="button"
-                                    class="btn btn-outline-primary"
-                                    (click)="canvas.discardActiveObj(); addText(); expression = true; toggle = true; activatebutton = false">
-                                    <i class="large material-icons" aria-hidden="true">done_all</i>
-                                </button>
-                            </div>
-                            <!-- <div [attr.disabled]="canvas.textString === '' ">
-                            <i  id="addText"
-                                (click)="canvas.discardActiveObj(); addText(); expression = true; toggle = true; activatebutton = false"
-                                style="cursor: pointer;" class="material-icons prefix">add_box
-                            </i>
-                           </div> -->
-                            <div class="input-field col s8" style="margin-top: 0px">
-                                <input id="icon_prefix2" type="text" class="materialize-textarea"
-                                    [(ngModel)]="canvas.textString" (click)="canvas.discardActiveObj()">
-                                <!-- <input type="text" class="form-control" [(ngModel)]="canvas.textString"> -->
-                                <label for="icon_prefix2">Input text</label>
-                            </div>
-                        </div>
-                        <label class="col s3" style="margin-top: 20px; cursor: pointer;">
-                            <input id="shadowText" type="checkbox" (change)="shadowText = !shadowText"
-                                class="filled-in" />
-                            <i class="fa fa-cloud"
-                                style="font-size:40px; color:#009688;text-shadow:12px 8px 4px #4d4a4a;"></i>
-                        </label>
-
-                        <div class="row">
-                            <div class="col s12" *ngIf="canvas.selected  && canvas.selected.type == 'group'">
-                                Group Selected
-                            </div>
-                            <div class="col s12" *ngIf="!canvas.selected">
-                                <div [ngStyle]="{'margin-top': '-20px'}"> No items selected</div>
-                            </div>
-                            <!-- <div class="col s12" *ngIf="canvas.selected && canvas.selected.type != 'group'">
-                                    <div class="custom-item-title">ID</div>
-                                                <div class="custom-item-body">
-                                                    <input type="text" class="form-control" [(ngModel)]="canvas.props.id"
-                                                        (keyup)="setId()">
-                                                </div>
-                                </div> -->
-
-
-                            <div class="col s5 offset-s0">
-                                <!-- *ngIf="canvas.selected && canvas.textEditor" -->
-                                <div class="col s2" [ngStyle]="{'margin-top': '20px'}">Fill</div>
-
-                                <div class="col s8 offset-s1">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null"
-                                        [ngStyle]="{'margin-top': '20px'}" type="text" class="form-control"
-                                        [cpPosition]="'bottom'" [(colorPicker)]="canvas.props.fill"
-                                        [style.background]="canvas.props.fill" [value]="canvas.props.fill"
-                                        (colorPickerChange)="setFill()">
-                                </div>
-                            </div>
-
-                            <div class="col s7 offset-s0">
-                                <!-- *ngIf="canvas.selected && canvas.textEditor" -->
-                                <div class="col s2 offset-s0" [ngStyle]="{'margin-top': '20px'}">Font
-                                </div>
-                                <div class="col s8 offset-s1">
-                                    <select [attr.disabled]="!canvas.textEditor ? '' : null"
-                                        [ngStyle]="{'margin-top': '20px'}" class="browser-default"
-                                        [(ngModel)]="canvas.props.fontFamily" (change)="setFontFamily()">
-                                        <option value="" disabled selected>Choose your option</option>
-                                        <option value="helvetica" selected>Helvetica</option>
-                                        <option *ngFor="let font of fonts" [ngStyle]="{'font-family': font.value}"
-                                            value="{{font.value}}">{{font.name}}</option>
-                                        <!-- <option value="arial">Arial</option>
-                                        <option value="Comic Sans MS" selected>Comic Sans MS</option>
-                                        <option style="font-family:verdana;" value="verdana">Verdana</option>
-                                        <option style="font-family:courier;" value="courier">Courier</option>
-                                        <option value="Roboto">Roboto</option>
-                                        <option value="Open Sans MT">Open Sans MT</option>
-                                        <option value="Script">Script</option>
-                                        <option value="Lato">Lato</option>
-                                        <option value="Bellefair">Bellefair</option>
-                                        <option value="ShelleyVolante BT">ShelleyVolante BT</option>
-                                        <option style="font-family:fantasy;" value="fantasy">fantasy</option>
-                                        <option value="Open Sans Condensed MT">Open Sans Condensed</option>
-                                        <option value="Bookman Old Style">Bookman Old Style</option>
-                                        <option value="Exotc350 Bd BT">Exotc350 Bd BT</option>
-                                        <option style="font-family:Kaufmann BT;" value="Kaufmann BT">Kaufmann BT</option>
-                                        <option style="font-family:Calisto Mt;" value="Calisto Mt">Calisto MT</option>
-                                        <option value="Brush Script Mt">Brush Script MT</option>
-                                        <option value="TypoUpright BT">TypoUpright BT</option>
-                                        <option value="Lucida Handwriting">Lucida Handwriting</option>
-                                        <option value="grapalat">grapalat</option>
-                                        <option value="Sylfaen">Sylfaen</option>
-                                        <option value="Briberra">Briberra</option>
-
-                                        <option value="ArialArmST Italic">ArialArmST Italic</option> -->
-
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="col s12 offset-s0 " style="padding-top: 20px;">
-
-                                <div class="col s12 offset-s0 z-depth-2">
-
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedBold" [ngClass]="{'active': canvas.props.fontWeight }"
-                                        (click)="setBold(); isClickedBold = !isClickedBold">
-                                        <i class="material-icons">format_bold</i>
-                                    </a>
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class=" btn-flat"
-                                        [class.myClass]="isClickedItalic"
-                                        [ngClass]="{'active': canvas.props.fontStyle }"
-                                        (click)="setFontStyle(); isClickedItalic = !isClickedItalic">
-                                        <i class="material-icons">format_italic</i>
-                                    </a>
-
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedOverline"
-                                        (click)="setTextDecoration('overline'); !isClickedOverline = !isClickedOverline">
-                                        <i class="material-icons">vertical_align_top</i>
-                                    </a>
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedUnderline"
-                                        (click)="setTextDecoration('underline'); !isClickedUnderline = !isClickedUnderline">
-                                        <i class="material-icons">vertical_align_bottom</i>
-                                    </a>
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedCenterline"
-                                        (click)="setTextDecoration('line-through'); !isClickedCenterline = !isClickedCenterline">
-                                        <i class="material-icons">vertical_align_center</i>
-                                    </a>
-
-
-                                    <button [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat waves-teal"
-                                        [ngClass]="{'active': canvas.props.textAlign == 'left' }"
-                                        (click)="setTextAlign('left')">
-                                        <i class="material-icons">format_align_left</i>
-                                    </button>
-
-                                    <button [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat waves-teal"
-                                        [ngClass]="{'active': canvas.props.textAlign == 'center' }"
-                                        (click)="setTextAlign('center')">
-                                        <i class="material-icons">format_align_right</i>
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-
-
-                            <div class="col s12 offset-s0" style="padding-top: 25px;">
-                                <div class="col s2">Opasity</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
-                                </div>
-                                <div>{{canvas.props.opacity}}</div>
-                            </div>
-
-                            <div class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Char Spacing</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        (ngModelChange)="setCharSpacing()" [(ngModel)]="canvas.props.charSpacing"
-                                        step="10" min="-200" max="300">
-                                </div>
-                                <div>{{canvas.props.charSpacing}}</div>
-                            </div>
-
-                            <div class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Arc</div>
-                                <div class="col s8">
-                                    <form action="#">
-                                        <div style="float:left">
-                                            <label>
-                                                <input style="margin-left: 1%;" (change)="canvas.props.textCurved = 1; "
-                                                    (click)="canvas.reRender()" name="group1" type="radio" checked />
-                                                <span>Straight</span>
-                                            </label>
-
-                                            <label>
-                                                <input style="margin-left: 10px;" [disabled]="canvas.canvasCount > 1"
-                                                    (change)="canvas.props.textCurved = 2"
-                                                    (click)="canvas.reRender1(); canvas.props.diametr = 300"
-                                                    name="group1" type="radio" />
-                                                <span>Bend</span>
-                                            </label>
-                                        </div>
-                                    </form>
-                                </div>
-                                <!-- <div>{{canvas.props.diametr}}</div> -->
-                            </div>
-
-
-
-                            <div *ngIf="canvas.props.textCurved !== 1" class="col s12 offset-s0"
-                                style="padding-top: 20px;">
-
-                                <div class="col s2">Diameter</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        [(ngModel)]="canvas.props.diametr" (ngModelChange)="canvas.addText()" step="3"
-                                        min="80" max="300">
-                                </div>
-                                <!-- <div>{{canvas.props.diametr}}</div> -->
-                            </div>
-
-                            <div *ngIf="canvas.props.textCurved !== 1 && canvas.props.diametr < 300"
-                                class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Font Size</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        [(ngModel)]="canvas.props.fontSize" (ngModelChange)="setFontSize()" step="1"
-                                        min="1" max="80">
-                                </div>
-                                <!-- <div>{{canvas.props.fontSize}}</div> -->
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Add text for T-shirt with tools -->
-                </div>
-
-
+        <fieldset class="qp-group">
+            <legend>Цвет · {{ colorName(currentColor) }}</legend>
+            <div class="qp-colors">
+                @for (c of colorsView; track c) {
+                    <button type="button" class="qp-color" [style.background]="c" [class.on]="c === currentColor"
+                            [attr.aria-label]="colorName(c)" [title]="colorName(c)" [attr.aria-pressed]="c === currentColor" (click)="pickColor(c)"></button>
+                }
             </div>
-        </div>
-
-
-        <!-- /T-shirt display box with canvas box -->
-
-        <!-- Right side for design specific with tools -->
-        <div *ngIf="!checkWith" class="toolNav col s5 m3 l4 xl4 offset-s7 offset-m9 offset-l8 offset-xl8">
-
-            <!-- Tabs box -->
-
-            <div style="background-color:rgb(228, 232, 243); height: 1000px; overflow-y: hidden; overflow-x: hidden;"
-                id="nav-mobile" class="center-align hide-on-med-and-down ">
-                <ul class="tabs tabs-fixed-width tab-demo z-depth-1"
-                    style="height: 40px; background-color:rgb(255, 255, 255);">
-                    <li class="tab"><a href="#test1"><i class="small material-icons"
-                                [ngStyle]="{'padding-top': '3px'}">color_lens</i>
-                        </a></li>
-                    <li class="tab"><a href="#test2"><i class="small material-icons"
-                                [ngStyle]="{'padding-top': '3px'}">photo</i>
-                        </a></li>
-                    <li class="tab"><a href="#test3"><i class="small material-icons"
-                                [ngStyle]="{'padding-top': '3px'}">text_format</i>
-                        </a></li>
-                </ul>
-
-                <div id="test1" style="background-color: #00ff22" class="col s12 offset-s0">
-
-                    <div class="colorConteiner left-align">
-                        <!-- <button type="button" class="colorButton" (click)="isOpen = !isOpen" cdkOverlayOrigin
-                            [style.background]="selectColor || 'none'">Color</button> -->
-
-                        <!-- <ng-template #display>
-                            Select color
-                        </ng-template> -->
-
-
-                        <div
-                            style="overflow-y: scroll; max-width: 100%; overflow-x: hidden; max-height: 400px; margin-top: 2%;">
-                            <div class="card-panel hoverable " style="margin-top: 3%; margin-right: 0%;" id="show"
-                                *ngFor="let imageProduct of products; let i = index" (click)="
-                                canvas.props.canvasImage = imageProduct.type;
-                                canvas.props.canvasFill = productBrandColors[0];
-                                allColors = true;
-                                orderDatas.productTypeName = imageProduct.name;
-                                orderDatas.productColor = '';
-                                indexBrandType = i;
-                                setCanvasImage();
-                                productsTypeColor();" (colorPickerChange)="setCanvasFill()">
-                                <img class="productType" [src]="imageProduct.type1">
-                                <p style="margin-top: -40%; margin-left: -30%;">{{imageProduct.name}}</p>
-                                <!-- [style.background]="canvas.props.canvasFill" [value]="canvas.props.canvasFill" -->
-                            </div> <br>
-                        </div>
-
-                        <!-- <div class="card small" *ngFor="let imageProduct of products"
-                                    (click)="canvas.props.canvasImage = imageProduct.type; setCanvasImage()"
-                                    (colorPickerChange)="setCanvasFill()">
-                                    <div class="card-image waves-effect waves-block waves-light">
-                                        <img class="activator" [src]="imageProduct.type">
-                                    </div>
-                                    <div class="card-content">
-                                        <span class="card-title activator grey-text text-darken-4">Card Title<i
-                                                class="material-icons right">more_vert</i></span>
-                                        <p><a href="#">This is a link</a></p>
-                                    </div>
-                                    <div class="card-reveal">
-                                        <span class="card-title grey-text text-darken-4">Card Title<i
-                                                class="material-icons right">close</i></span>
-                                        <p>Here is some more information about this product that is only revealed once
-                                            clicked on.</p>
-                                    </div>
-                                </div> -->
-
-
-
-                        <div style="margin-top: 5%;" class="card">
-                            <div class="card-content" style="height: 120px; width: 100%;">
-                                <a
-                                    [href]="indexBrand === null ? productBrands[0]?.linkeBrand : productBrands[indexBrand]?.linkeBrand">
-                                    <img style="width: 40%; height: auto;  display: flex;
-                                    justify-content: center; margin-top: 0%;
-                                    align-items: center;" class="activator"
-                                        [src]="indexBrand === null ? productBrands[0]?.src: productBrands[indexBrand]?.src">
-                                </a>
-                            </div>
-                            <br>
-                            <div class="card-tabs">
-
-                                <ul class="tabs tabs-fixed-width">
-                                    <li *ngFor="let productBrand of productBrands; let i = index" (click)="indexBrand = i; allColors = false;
-                                            canvas.props.brandName = productBrand.name;
-                                            orderDatas.brendName = productBrand.name;
-                                            productBrandColor();
-                                            productBrandSize();
-                                            setCanvasImage();
-                                            productsTypeColor();
-                                            " class="tab"><a href="#test1[i]">{{productBrand.name}}</a>
-                                    </li>
-                                    <!-- <li class="tab"><a class="active" href="#test5">Test 2</a></li>
-                                            <li class="tab"><a  href="#test6">Test 3</a></li> -->
-                                </ul>
-                            </div>
-                            <div class="card-content grey lighten-4">
-                                <div style="margin-top: 0%;" class="" role="dialog" aria-label="Color picker">
-                                    <div *ngIf="allColors">
-                                        <div class="card-panel hoverable" *ngFor="let color of arrColor" role="option"
-                                            [style.background]="color" [attr.aria-selected]="color == selectColor"
-                                            (click)="
-                                            canvas.props.canvasFill = color;
-                                            orderDatas.productColor = color;
-                                            setCanvasFill()" (colorPickerChange)="setCanvasFill()">
-                                        </div>
-                                    </div>
-                                    <div *ngIf="!allColors">
-                                        <div class="card-panel hoverable" *ngFor="let colorBrand of productBrandColors"
-                                            role="option" [style.background]="colorBrand"
-                                            [attr.aria-selected]="colorBrand == selectColor" (click)="
-                                            canvas.props.canvasFill = colorBrand;
-                                            orderDatas.productColor = colorBrand;
-                                            setCanvasFill()">
-                                        </div>
-                                    </div>
-
-                                    <div style="margin-top: 5%;" class="row">
-                                        <label *ngFor="let size of productBrandSizes | keyvalue:ret; let i = index;"
-                                            class="col s5 m3 l2 offset-s0 offset-m0 offset-l0">
-                                            <input (click)="orderDatas.productSize = size.key; sizeValuePass(size.key)"
-                                                [disabled]="size.value" type="radio" name="sizeKey" value="big"
-                                                [checked]="orderDatas.productSize === '' ? size.key === 'M' : size.key === orderDatas.productSize">
-                                            <div style="font-size: 120%; text-align: center; width: 120%;">
-                                                <b> {{size.key}} </b>
-                                            </div>
-                                        </label>
-
-                                    </div>
-
-
-                                </div>
-
-
-                                <!-- <div class="card-panel hoverable" *ngFor="let imageProduct of products"
-                                    (click)="canvas.props.canvasImage = imageProduct.type; setCanvasImage()"
-                                    (colorPickerChange)="setCanvasFill()">
-                                    <img [src]="imageProduct.type" style="width: 15%; margin-left: 8%;"
-                                        [alt]="imageProduct.alt" [title]="imageProduct.title"> op
-
-                                </div> -->
-
-
-
-
-                                <!-- <div class="custom-item-title">Background Image (url)</div> -->
-                                <!-- <div class="custom-item-body">
-                                        <input type="text" class="form-control" placeholder="http://example.jpg"
-                                            [(ngModel)]="canvas.props.canvasImage" (keyup)="setCanvasImage()">
-                                    </div> -->
-                            </div>
-                        </div>
-
-                    </div>
-
-
-                    <div class="col s12" *ngIf="!canvas.selected">
-                        <!-- <div class="card-header">Canvas</div> -->
-                        <div class="card-body">
-                            <div class="custom-item" *ngIf="canvas.props.canvasImage">
-                                <!-- <div class="custom-item-title">Background Color</div> -->
-                                <div class="custom-item-body">
-
-                                    <input #inputColor type="text" class="form-control" [cpPosition]="'bottom'"
-                                        [(colorPicker)]="canvas.props.canvasFill"
-                                        [style.background]="canvas.props.canvasFill" [value]="canvas.props.canvasFill"
-                                        (colorPickerChange)="setCanvasFill()">
-                                </div>
-                            </div>
-                            <div class="custom-item">
-                                <div class="custom-item-title">Background Image (url)</div>
-                                <div class="custom-item-body">
-                                    <input type="text" class="form-control" placeholder="http://example.jpg"
-                                        [(ngModel)]="canvas.props.canvasImage" (keyup)="setCanvasImage()">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-
-                <div id="test2" class="active row">
-
-                    <!-- Фильтры fabric.js для выбранной картинки -->
-                    <app-photo-filters class="col s12" [editor]="canvas"></app-photo-filters>
-                    <br>
-                    <label class="col s3 offset-s0;" style="margin-top: 10px; cursor:pointer">
-                        <input id="shadow" type="checkbox" (change)="shadow
-                         = !shadow" class="filled-in" [disabled]="canvas.canvasCount == 0" />
-                        <i class="fa fa-cloud"
-                            style="font-size:40px; color:#009688;text-shadow:12px 8px 4px #4d4a4a;"></i>
-                    </label>
-                    <!-- /Filters imges -->
-
-
-                    <div style="background-color:rgb(228, 232, 243); padding-top: 10px;" id="nav-mobile"
-                        class="tabBox center-align hide-on-med-and-down col s12">
-                        <ul class="tabs tabs-fixed-width tab-demo z-depth-1" style="height: 40px;">
-                            <li class="tab"><a class="active" href="#tab1"> <i class="small material-icons"
-                                        [ngStyle]="{'padding-top': '4px'}">monochrome_photos</i>
-                                </a></li>
-                            <li class="tab"><a href="#tab2"> <i class="small material-icons"
-                                        [ngStyle]="{'padding-top': '4px'}">extension</i>
-                                </a></li>
-                            <li class="tab"><a href="#tab3"> <i class="small material-icons"
-                                        [ngStyle]="{'padding-top': '4px'}">text_format</i>
-                                </a></li>
-                        </ul>
-                    </div>
-                    <div id="tab1">
-                        <div class="">
-                            <!-- <input type="file"  (change)="readUrl($event);"> -->
-                            <div class="file-field input-field col s12">
-                                <div *ngIf="isOpasity1" (click)="addImageOnCanvas(canvas.url); "
-                                    style="border-style: dashed; opacity: 0.4; margin-top: 0px;">
-                                    <i class="large material-icons" [ngStyle]="{'padding-top': '4px'}">move_to_inbox</i>
-                                    <input type="file" class="input"
-                                        (change)="readUrl($event); routerlink();   isOpasity1 = false" multiple>
-                                </div>
-                            </div>
-                            <!-- </input type="file"  (change)="readUrl($event);"> -->
-
-                            <!-- <img class="card-header">Upload image -->
-                            <div id="testImage" class="col s4 offset-s3" style="margin-top: -20px;">
-                                <img *ngIf="canvas.url" class="images-item-upload" [src]="canvas.url"
-                                    style="width: 130px; "
-                                    (click)="addImageOnCanvas(canvas.url);  isOpasity = true; toggle = true">
-                                <!-- <div class="tabs tabs-fixed-width tab-demo ">
-                                    <li class="tab"><a href="#test1"> tab
-                                        </a></li>
-                                </div>
-                                <a [routerLink]="[ '#test1' ]">name1</a>
-                                <a  href="#test1"  > name </a> -->
-                            </div>
-                            <button *ngIf="isOpasity" type="button" class="col s3 offset-s1 btn #ef5350 red lighten-1"
-                                (click)="removeWhite(canvas.url); isOpasity1 = true; isOpasity = false">
-                                <i aria-hidden="true"></i>
-                                Remove
-                            </button>
-                            <!-- </img class="card-header">Upload image -->
-
-                            <div class="col s12 offset-s0"
-                                *ngIf="isOpasity && canvas.selected && canvas.selected.type != 'group'">
-
-                                <div class="col s12 offset-s0" style="padding-top: 0px;">
-                                    <div class="col s2">Opacity</div>
-                                    <div class="col s8">
-                                        <input type="range" [(ngModel)]="canvas.props.opacity"
-                                            (ngModelChange)="setOpacity()">
-                                    </div>
-                                    <div>{{canvas.props.opacity}}</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="tab2" class="row">
-
-                        <!-- <div class="card-header">Add figure</div> -->
-                        <div style="margin-left: 60px; width: 280px; margin-top: 350px; " role="group" aria-label="...">
-
-                            <img class="col s3" id="square" (click)="addFigure('square'); toggle = true ;" width="40px"
-                                height="55px" src="../assets/img/square.png" alt="">
-
-                            <img class="col s3" id="triangle" (click)="addFigure('triangle'); toggle = true;"
-                                width="45px" height="55px" src="../assets/img/threeangle.png" ciricle.png alt="">
-
-                            <img class="col s3" id="circle" (click)="addFigure('circle'); toggle = true;" width="40px"
-                                height="55px" src="../assets/img/ciricle.png" alt="">
-
-                        </div>
-
-                        <div class="col s12 offset-s0" *ngIf="canvas.selected && canvas.selected.type != 'group'">
-
-                            <div class="col s2">Opacity</div>
-                            <div class="col s8">
-                                <input type="range" [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
-                            </div>
-                            <div>{{canvas.props.opacity}}</div>
-
-
-                            <div class="col s10 offset-s0"
-                                *ngIf="canvas.selected && canvas.textEditor || canvas.selected && canvas.figureEditor">
-                                <div class="col s2" style="padding-top: 0px;">Fill</div>
-
-                                <div class="col s8">
-                                    <input type="text" class="form-control" style="height:20px; top: 5px;"
-                                        [cpPosition]="'top'" [(colorPicker)]="canvas.props.fill"
-                                        [style.background]="canvas.props.fill" [value]="canvas.props.fill"
-                                        (colorPickerChange)="setFill()">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div id="tab3" class="col s12">3</div>
-
-                </div>
-
-                <div id="test3" class="col s12">
-                    <!-- Add text for T-shirt with tools -->
-
-                    <div class="row">
-
-                        <div style="margin-top: 20px; float:left">
-                            <div class="input-field col s3" style="margin-top: 5px">
-                                <button data-toggle="tooltip" data-placement="bottom" title="Done" type="button"
-                                    class="btn btn-outline-primary"
-                                    (click)="canvas.discardActiveObj(); addText(); expression = true; toggle = true; activatebutton = false">
-                                    <i class="large material-icons" aria-hidden="true">done_all</i>
-                                </button>
-                            </div>
-                            <!-- <div [attr.disabled]="canvas.textString === '' ">
-                            <i  id="addText"
-                                (click)="canvas.discardActiveObj(); addText(); expression = true; toggle = true; activatebutton = false"
-                                style="cursor: pointer;" class="material-icons prefix">add_box
-                            </i>
-                           </div> -->
-                            <div class="input-field col s8" style="margin-top: 0px">
-                                <input id="icon_prefix2" type="text" class="materialize-textarea"
-                                    [(ngModel)]="canvas.textString" (click)="canvas.discardActiveObj()">
-                                <!-- <input type="text" class="form-control" [(ngModel)]="canvas.textString"> -->
-                                <label for="icon_prefix2">Input text</label>
-                            </div>
-                        </div>
-                        <label class="col s3" style="margin-top: 20px; cursor: pointer;">
-                            <input id="shadowText" type="checkbox" (change)="shadowText = !shadowText"
-                                class="filled-in" />
-                            <i class="fa fa-cloud"
-                                style="font-size:40px; color:#009688;text-shadow:12px 8px 4px #4d4a4a;"></i>
-                        </label>
-
-                        <div class="row">
-                            <div class="col s12" *ngIf="canvas.selected  && canvas.selected.type == 'group'">
-                                Group Selected
-                            </div>
-                            <div class="col s12" *ngIf="!canvas.selected">
-                                <div [ngStyle]="{'margin-top': '-20px'}"> No items selected</div>
-                            </div>
-                            <!-- <div class="col s12" *ngIf="canvas.selected && canvas.selected.type != 'group'">
-                                    <div class="custom-item-title">ID</div>
-                                                <div class="custom-item-body">
-                                                    <input type="text" class="form-control" [(ngModel)]="canvas.props.id"
-                                                        (keyup)="setId()">
-                                                </div>
-                                </div> -->
-
-
-                            <div class="col s5 offset-s0">
-                                <!-- *ngIf="canvas.selected && canvas.textEditor" -->
-                                <div class="col s2" [ngStyle]="{'margin-top': '20px'}">Fill</div>
-
-                                <div class="col s8 offset-s1">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null"
-                                        [ngStyle]="{'margin-top': '20px'}" type="text" class="form-control"
-                                        [cpPosition]="'bottom'" [(colorPicker)]="canvas.props.fill"
-                                        [style.background]="canvas.props.fill" [value]="canvas.props.fill"
-                                        (colorPickerChange)="setFill()">
-                                </div>
-                            </div>
-
-                            <div class="col s7 offset-s0">
-                                <!-- *ngIf="canvas.selected && canvas.textEditor" -->
-                                <div class="col s2 offset-s0" [ngStyle]="{'margin-top': '20px'}">Font
-                                </div>
-                                <div class="col s8 offset-s1">
-                                    <select [attr.disabled]="!canvas.textEditor ? '' : null"
-                                        [ngStyle]="{'margin-top': '20px'}" class="browser-default"
-                                        [(ngModel)]="canvas.props.fontFamily" (change)="setFontFamily()">
-                                        <option value="" disabled selected>Choose your option</option>
-                                        <option value="helvetica" selected>Helvetica</option>
-                                        <option *ngFor="let font of fonts" [ngStyle]="{'font-family': font.value}"
-                                            value="{{font.value}}">{{font.name}}</option>
-                                        <!-- <option value="arial">Arial</option>
-                                        <option value="Comic Sans MS" selected>Comic Sans MS</option>
-                                        <option style="font-family:verdana;" value="verdana">Verdana</option>
-                                        <option style="font-family:courier;" value="courier">Courier</option>
-                                        <option value="Roboto">Roboto</option>
-                                        <option value="Open Sans MT">Open Sans MT</option>
-                                        <option value="Script">Script</option>
-                                        <option value="Lato">Lato</option>
-                                        <option value="Bellefair">Bellefair</option>
-                                        <option value="ShelleyVolante BT">ShelleyVolante BT</option>
-                                        <option style="font-family:fantasy;" value="fantasy">fantasy</option>
-                                        <option value="Open Sans Condensed MT">Open Sans Condensed</option>
-                                        <option value="Bookman Old Style">Bookman Old Style</option>
-                                        <option value="Exotc350 Bd BT">Exotc350 Bd BT</option>
-                                        <option style="font-family:Kaufmann BT;" value="Kaufmann BT">Kaufmann BT</option>
-                                        <option style="font-family:Calisto Mt;" value="Calisto Mt">Calisto MT</option>
-                                        <option value="Brush Script Mt">Brush Script MT</option>
-                                        <option value="TypoUpright BT">TypoUpright BT</option>
-                                        <option value="Lucida Handwriting">Lucida Handwriting</option>
-                                        <option value="grapalat">grapalat</option>
-                                        <option value="Sylfaen">Sylfaen</option>
-                                        <option value="Briberra">Briberra</option>
-
-                                        <option value="ArialArmST Italic">ArialArmST Italic</option> -->
-
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="col s12 offset-s0 " style="padding-top: 20px;">
-
-                                <div class="col s12 offset-s0 z-depth-2">
-
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedBold" [ngClass]="{'active': canvas.props.fontWeight }"
-                                        (click)="setBold(); isClickedBold = !isClickedBold">
-                                        <i class="material-icons">format_bold</i>
-                                    </a>
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class=" btn-flat"
-                                        [class.myClass]="isClickedItalic"
-                                        [ngClass]="{'active': canvas.props.fontStyle }"
-                                        (click)="setFontStyle(); isClickedItalic = !isClickedItalic">
-                                        <i class="material-icons">format_italic</i>
-                                    </a>
-
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedOverline"
-                                        (click)="setTextDecoration('overline'); !isClickedOverline = !isClickedOverline">
-                                        <i class="material-icons">vertical_align_top</i>
-                                    </a>
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedUnderline"
-                                        (click)="setTextDecoration('underline'); !isClickedUnderline = !isClickedUnderline">
-                                        <i class="material-icons">vertical_align_bottom</i>
-                                    </a>
-                                    <a [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat"
-                                        [class.myClass]="isClickedCenterline"
-                                        (click)="setTextDecoration('line-through'); !isClickedCenterline = !isClickedCenterline">
-                                        <i class="material-icons">vertical_align_center</i>
-                                    </a>
-
-
-                                    <button [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat waves-teal"
-                                        [ngClass]="{'active': canvas.props.textAlign == 'left' }"
-                                        (click)="setTextAlign('left')">
-                                        <i class="material-icons">format_align_left</i>
-                                    </button>
-
-                                    <button [attr.disabled]="!canvas.textEditor ? '' : null" class="btn-flat waves-teal"
-                                        [ngClass]="{'active': canvas.props.textAlign == 'center' }"
-                                        (click)="setTextAlign('center')">
-                                        <i class="material-icons">format_align_right</i>
-                                    </button>
-
-                                </div>
-
-                            </div>
-
-
-
-                            <div class="col s12 offset-s0" style="padding-top: 25px;">
-                                <div class="col s2">Opasity</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
-                                </div>
-                                <div>{{canvas.props.opacity}}</div>
-                            </div>
-
-                            <div class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Char Spacing</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        (ngModelChange)="setCharSpacing()" [(ngModel)]="canvas.props.charSpacing"
-                                        step="10" min="-200" max="300">
-                                </div>
-                                <div>{{canvas.props.charSpacing}}</div>
-                            </div>
-
-                            <div class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Arc</div>
-                                <div class="col s8">
-                                    <form action="#">
-                                        <div style="float:left">
-                                            <label>
-                                                <input style="margin-left: 1%;" (change)="canvas.props.textCurved = 1; "
-                                                    (click)="canvas.reRender()" name="group1" type="radio" checked />
-                                                <span>Straight</span>
-                                            </label>
-
-                                            <label>
-                                                <input style="margin-left: 10px;" [disabled]="canvas.canvasCount > 1"
-                                                    (change)="canvas.props.textCurved = 2"
-                                                    (click)="canvas.reRender1(); canvas.props.diametr = 300"
-                                                    name="group1" type="radio" />
-                                                <span>Bend</span>
-                                            </label>
-                                        </div>
-                                    </form>
-                                </div>
-                                <!-- <div>{{canvas.props.diametr}}</div> -->
-                            </div>
-
-
-
-                            <div *ngIf="canvas.props.textCurved !== 1 && canvas.canvasCount < 2"
-                                class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Diameter</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        [(ngModel)]="canvas.props.diametr" (ngModelChange)="canvas.addText()" step="3"
-                                        min="80" max="300">
-                                </div>
-                                <!-- <div>{{canvas.props.diametr}}</div> -->
-                            </div>
-
-                            <div *ngIf="canvas.props.textCurved !== 1 && canvas.props.diametr < 300"
-                                class="col s12 offset-s0" style="padding-top: 20px;">
-
-                                <div class="col s2">Font Size</div>
-                                <div class="col s8">
-                                    <input [attr.disabled]="!canvas.textEditor ? '' : null" type="range"
-                                        [(ngModel)]="canvas.props.fontSize" (ngModelChange)="setFontSize()" step="1"
-                                        min="1" max="80">
-                                </div>
-                                <!-- <div>{{canvas.props.fontSize}}</div> -->
-                            </div>
-                        </div>
-                    </div>
-                    <!-- Add text for T-shirt with tools -->
-                </div>
+        </fieldset>
+
+        <fieldset class="qp-group">
+            <legend>Размер</legend>
+            <div class="qp-grid6">
+                @for (s of sizeOptions; track s.name) {
+                    <button type="button" class="qp-pill" [class.on]="s.name === orderDatas.productSize" [disabled]="!s.available"
+                            [attr.aria-pressed]="s.name === orderDatas.productSize" [title]="s.available ? '' : 'Нет в наличии'" (click)="pickSize(s.name)">{{ s.name }}</button>
+                }
             </div>
+        </fieldset>
+
+        @if (formats.length) {
+            <fieldset class="qp-group">
+                <legend>Формат печати</legend>
+                <div class="qp-grid4">
+                    @for (f of formats; track f.format) {
+                        <button type="button" class="qp-pill qp-pill-tall" [class.on]="f.format === currentFormat" [attr.aria-pressed]="f.format === currentFormat" (click)="setFormat(f.format)">
+                            <b>{{ f.format }}</b><small>{{ money(f.formatPrise) }}</small>
+                        </button>
+                    }
+                </div>
+            </fieldset>
+        }
+
+        <div class="qp-spacer"></div>
+
+        <div class="qp-sum">
+            <div><span>{{ currentProduct?.name || 'Футболка' }}{{ currentBrand ? ' · ' + currentBrand.name : '' }}</span><span>{{ money(itemPrice) }}</span></div>
+            <div><span>Печать {{ currentFormat }}</span><span>{{ money(printPrice) }}</span></div>
+            <div><span>Доставка</span><span>{{ shipping ? money(shipping) : 'бесплатно' }}</span></div>
+            <div class="qp-sum-total"><span>Итого</span><b>{{ money(total) }}</b></div>
         </div>
+        <button type="button" class="qp-btn qp-btn-primary qp-btn-lg" (click)="checkout()">
+            Оформить заказ
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+        @if (freeShippingFrom) {
+            <p class="qp-muted qp-small qp-center">Бесплатная доставка от {{ money(freeShippingFrom) }}</p>
+        }
+    </aside>
+</div>

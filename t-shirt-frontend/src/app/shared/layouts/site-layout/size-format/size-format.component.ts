@@ -47,6 +47,7 @@ export class SizeFormatComponent implements OnInit {
 
 
   ngOnInit(): void {
+    this.setFormatHeightTop();
 
 
   }
@@ -79,6 +80,7 @@ export class SizeFormatComponent implements OnInit {
     this.dataService.formatA4Horizontal.subscribe(
       res => {
         this.sizePrintKey = res;
+        this.setFormatHeightTop();
         // console.log(res);
 
         // this.setFormatHeightTop();
@@ -97,6 +99,7 @@ export class SizeFormatComponent implements OnInit {
     this.dataService.formatA4Vertical.subscribe(
       res => {
         this.formatWithHeight = res;
+        this.setFormatHeightTop();
         // console.log(res);
 
         // this.setFormatHeightTop();
@@ -106,6 +109,7 @@ export class SizeFormatComponent implements OnInit {
     this.dataService.formatTop.subscribe(
       res => {
         this.positionTopKey = res;
+        this.setFormatHeightTop();
         // console.log(res);
 
         // this.setFormatHeightTop();
@@ -221,6 +225,11 @@ export class SizeFormatComponent implements OnInit {
     this.dataService.calcEndPrise();
   }
 
+
+  /** Пересчитать рамку зоны печати (после смены формата или размера) */
+  public refresh(): void {
+    this.setFormatHeightTop();
+  }
 
   onResize() {
 

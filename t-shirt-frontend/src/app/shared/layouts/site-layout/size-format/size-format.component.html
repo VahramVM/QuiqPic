@@ -120,16 +120,11 @@
     </div>
 </div>
 
-<div id="printZone" [ngClass]="{'box': canvasSelect}" (window:resize)="onResize()" style="border-spacing: 10px;" [ngStyle]="{ 
-    width : canvasSizeFormatWidth + 'px', 
+<div id="printZone" class="qp-zone" [class.qp-zone-active]="canvasSelect" [ngStyle]="{
+    width : canvasSizeFormatWidth + 'px',
     height : canvasSizeFormatHeight + 'px',
     top : canvasSizeFormatTop + 'px',
-    left : canvasSizeFormatLeft + 'px',  
-    'position': 'absolute', 
-    'pointer-events': 'none'
+    left : canvasSizeFormatLeft + 'px'
     }">
+    <span class="qp-zone-label">{{ formatValue }} · зона печати</span>
 </div>
-
-<div  *ngIf="true" style="margin-top: -100px; margin-left: -200px;">{{endPrise}}</div>
-
-<!-- *ngIf = "canvasSelect" -->

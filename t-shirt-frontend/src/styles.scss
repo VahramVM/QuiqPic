@@ -17,12 +17,38 @@
 
 
 
+/* Цвета и шрифты нового дизайна (светлый и яркий) */
+:root {
+  --qp-accent: #5B3DF5;
+  --qp-accent-ink: #4B2FE0;
+  --qp-accent-soft: #EEEBFF;
+  --qp-accent-tint: #F7F5FF;
+  --qp-ink: #15161A;
+  --qp-ink-2: #3B3F4A;
+  --qp-muted: #5E6370;
+  --qp-line: #E4E6EB;
+  --qp-line-2: #ECEDEF;
+  --qp-bg: #F5F6F8;
+  --qp-surface: #FFFFFF;
+  --qp-danger: #D92D20;
+  --qp-font: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --qp-font-display: Unbounded, Manrope, sans-serif;
+  --qp-top-h: 64px;
+  --qp-shadow: 0 6px 20px rgba(21, 22, 26, 0.06);
+}
+
+@media (max-width: 760px) {
+  :root { --qp-top-h: 56px; }
+}
+
 body {
   padding: 0px;
   margin: 0px;
   min-height: 100%;
   width: 100%;
-  background: #fff;
+  background: var(--qp-bg);
+  color: var(--qp-ink);
+  font-family: var(--qp-font);
 }
 
 /* Редактор занимает весь экран и не прокручивается; остальные страницы прокручиваются как обычно */

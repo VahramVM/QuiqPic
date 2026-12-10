@@ -60,3 +60,25 @@
 .A4H {
   pointer-events: none;
 }
+
+/* Зона печати: пунктир в цвет акцента и подпись формата */
+.qp-zone {
+  position: absolute;
+  pointer-events: none;
+  border: 1.5px dashed rgba(91, 61, 245, 0.55);
+  border-radius: 6px;
+  z-index: 2;
+  transition: border-color .15s ease;
+}
+.qp-zone-active { border-color: rgba(91, 61, 245, 0.9); }
+.qp-zone-label {
+  position: absolute;
+  top: -24px;
+  left: 0;
+  white-space: nowrap;
+  font: 700 11px/1.6 var(--qp-font);
+  color: var(--qp-accent-ink);
+  background: var(--qp-accent-soft);
+  padding: 1px 8px;
+  border-radius: 6px;
+}

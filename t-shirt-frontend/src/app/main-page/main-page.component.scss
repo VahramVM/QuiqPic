@@ -1,19 +1,97 @@
-.toolNav1 {
-  top: 0px;
-  position: absolute;
-  z-index: 1;
+:host { display: block; }
+
+.qp-top {
+  height: var(--qp-top-h);
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 0 24px;
+  background: var(--qp-surface);
+  border-bottom: 1px solid var(--qp-line);
+  font-family: var(--qp-font);
+  color: var(--qp-ink);
+  position: relative;
+  z-index: 10;
 }
-.topbar {
-  height: 28px;
-  line-height: 28px;
-  .nav-wrapper { height: 28px; }
-  .links { height: 28px; margin: 0; }
-  .links li a {
-    height: 28px; line-height: 28px; padding: 0 10px; display: flex; align-items: center; gap: 4px;
-    color: #283593; font-size: .9rem; cursor: pointer;
+
+.qp-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--qp-ink);
+  text-decoration: none;
+}
+.qp-logo-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--qp-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qp-logo-text {
+  font-family: var(--qp-font-display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.qp-steps {
+  display: flex;
+  gap: 6px;
+  margin-left: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  span {
+    padding: 8px 14px;
+    border-radius: 999px;
+    color: var(--qp-muted);
+    &.on { background: var(--qp-accent-soft); color: var(--qp-accent-ink); }
   }
-  .links li.active a { background: rgba(255, 255, 255, .35); }
-  .links i.material-icons { height: 28px; line-height: 28px; font-size: 20px; }
-  .back-link { display: inline-flex; align-items: center; gap: 4px; color: #283593; padding-left: 8px; cursor: pointer; }
-  .back-link i { height: 28px; line-height: 28px; }
+}
+
+.qp-top-gap { flex: 1; }
+
+.qp-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  a {
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--qp-ink-2);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    &:hover { background: var(--qp-bg); }
+    &.on { color: var(--qp-accent-ink); }
+  }
+  i.material-icons { font-size: 20px; }
+}
+
+@media (max-width: 1000px) {
+  .qp-steps { display: none; }
+}
+
+@media (max-width: 760px) {
+  .qp-top { padding: 0 8px 0 12px; gap: 8px; }
+  .qp-logo-text { font-size: 16px; }
+  .qp-links a { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .qp-links a span { display: none; }
+}
+
+// Materialize задаёт всем <nav> высоту 64px и красный фон
+nav {
+  height: auto;
+  line-height: normal;
+  background: none;
+  box-shadow: none;
+  color: inherit;
+  width: auto;
 }
