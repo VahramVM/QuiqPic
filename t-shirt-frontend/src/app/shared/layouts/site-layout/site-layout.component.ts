@@ -248,6 +248,16 @@ export class SiteLayoutComponent implements AfterViewInit {
     { id: 'order', label: 'Заказ', icon: 'M6 7h12l-1 13H7L6 7Zm3 0a3 3 0 0 1 6 0' },
   ] as const;
   public query = '';
+  /** Ширина карусели на футболке: шире самой футболки, но в пределах сцены */
+  public owlWidth = this.calcOwlWidth();
+
+  private calcOwlWidth(): number {
+    const w = window.innerWidth;
+    const shirt = w < 600 ? (w - 0.67 * w) * 3 : w - 0.67 * w;
+    if (w <= 760) { return Math.round(Math.min(shirt, w)); }
+    const stage = w > 1280 ? w - 84 - 324 - 340 - 48 : w - 84 - 320 - 48;
+    return Math.round(Math.max(shirt, Math.min(shirt * 1.45, stage)));
+  }
   public formats: { format: string; formatSize: number; formatPrise: number }[] = [];
   public currentFormat = 'A4';
   public shippingPrice = 0;
@@ -261,8 +271,6 @@ export class SiteLayoutComponent implements AfterViewInit {
 
   get panelTitle(): string { return this.tools.find((t) => t.id === this.panel)?.label || ''; }
 
-  /** Вид галереи: 3D-карусель или сетка */
-  public galleryView: 'carousel' | 'grid' = 'carousel';
   private galleryCache: { src: Images[]; q: string; out: Images[] } = { src: null, q: '', out: [] };
 
   /** Один и тот же массив, пока не изменились картинки или поиск (иначе карусель сбрасывается) */
@@ -537,8 +545,8 @@ export class SiteLayoutComponent implements AfterViewInit {
     // margin: 0,
     // loop: true,
     // navText: [ "<img src='myprevimage.png'>","<img src='mynextimage.png'>"],
-    navText: ['<i class="fa fa-angle-left" aria-hidden="true"></i>',
-      '<i class="fa fa-angle-right" aria-hidden="true"></i>'],
+    navText: ['<i class="material-icons" aria-hidden="true">chevron_left</i>',
+      '<i class="material-icons" aria-hidden="true">chevron_right</i>'],
     // navClass: ['owl-prev', 'owl-next'],
     // lazyLoad: true,
     // video:true,

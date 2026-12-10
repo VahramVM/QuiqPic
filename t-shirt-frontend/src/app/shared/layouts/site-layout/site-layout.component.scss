@@ -540,4 +540,57 @@ app-site-layout { display: block; }
 // Карточка с футболкой
 .qp-canvas .canvas-container .lower-canvas { border-radius: 20px; }
 
-.qp-view button { gap: 6px; i { font-size: 18px; } }
+
+/* ───── Карусель на футболке (прежний стиль) ───── */
+.qp-owl {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 30%;
+  z-index: 5;
+  &.class1 { display: none; }
+
+  .mobileImageLeft { margin-left: 22%; width: 56%; height: auto; text-align: center; }
+  .mobileImageLeft img { display: block; margin: 0 auto; width: 100%; height: auto; }
+
+  div.owl-item {
+    filter: grayscale(80%);
+    opacity: .5;
+    transition: .5s ease all;
+    -webkit-backface-visibility: hidden;
+  }
+  div.owl-item.active { transform: scale(.6); }
+  div.owl-item.active.center { transform: scale(1); filter: grayscale(0%); opacity: 1; }
+
+  .but {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    margin-top: 4px;
+    border-radius: 50%;
+    line-height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    i { font-size: 20px; line-height: 30px; margin: 0; }
+  }
+
+  .owl-nav { display: block !important; margin: 0; }
+  .owl-nav .owl-prev, .owl-nav .owl-next {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 100px;
+    margin: 0;
+    padding: 0 6px !important;
+    background: rgba(255, 255, 255, .55) !important;
+    border-radius: 10px;
+    color: #000 !important;
+    z-index: 100;
+    i { font-size: 2.5rem; color: #000; }
+    &:hover { background: rgba(255, 255, 255, .85) !important; }
+  }
+  .owl-nav .owl-prev { left: -8px; }
+  .owl-nav .owl-next { right: -8px; }
+  .owl-nav .disabled { opacity: .3; }
+}

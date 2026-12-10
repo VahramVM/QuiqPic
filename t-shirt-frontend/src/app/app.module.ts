@@ -21,7 +21,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { CarouselModule } from 'ngx-owl-carousel-o';
 import { PipesPipe } from './shared/pipes.pipe';
 import { BackgroundDirective } from './shared/background.directive';
-import { PrintCarouselComponent } from './shared/layouts/site-layout/print-carousel/print-carousel.component';
 import { SizeFormatComponent } from './shared/layouts/site-layout/size-format/size-format.component';
 import { ShopingPageComponent } from './shoping-page/shoping-page.component';
 import { PhotoFiltersComponent } from './editor-pic/photo-filters/photo-filters.component';
@@ -60,7 +59,6 @@ import { PhotoFiltersComponent } from './editor-pic/photo-filters/photo-filters.
     CarouselModule,
     ShopingPageComponent,
     PhotoFiltersComponent,
-    PrintCarouselComponent,
 
 
     // SwiperModule
