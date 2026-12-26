@@ -329,6 +329,20 @@ export class SiteLayoutComponent implements AfterViewInit {
     return this.COLOR_NAMES[String(hex || '').toLowerCase()] || String(hex || '').toUpperCase();
   }
 
+  /** На телефоне панель лежит под футболкой: подкручиваем к ней, повторное нажатие возвращает к футболке */
+  openPanel(id: any): void {
+    const again = this.panel === id;
+    this.panel = id;
+    if (window.innerWidth > 760) { return; }
+    setTimeout(() => {
+      const el = document.querySelector(id === 'order' ? '.qp-aside' : '.qp-panel');
+      if (!el) { return; }
+      const top = again && window.scrollY > 20 ? 0
+        : window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4;
+      window.scrollTo({ top, behavior: 'smooth' });
+    });
+  }
+
   pickTheme(name: string): void {
     this.category = name;
     this.query = '';

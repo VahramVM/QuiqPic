@@ -9,7 +9,7 @@
     <nav class="qp-rail" aria-label="Инструменты">
         @for (t of tools; track t.id) {
             <button type="button" class="qp-rail-btn" [class.on]="panel === t.id" [class.qp-mobile-only]="t.id === 'order'"
-                    [attr.aria-pressed]="panel === t.id" (click)="panel = t.id">
+                    [attr.aria-pressed]="panel === t.id" (click)="openPanel(t.id)">
                 <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path [attr.d]="t.icon"/></svg>
                 <span>{{ t.label }}</span>
             </button>

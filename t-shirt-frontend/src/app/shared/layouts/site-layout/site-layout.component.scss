@@ -481,12 +481,22 @@ app-site-layout { display: block; }
     flex-direction: column;
     padding-bottom: 84px;
   }
-  .qp-stage { order: 1; position: relative; overflow: visible; padding: 32px 0 16px; gap: 10px; }
+  // Футболка занимает всё место от шапки до нижнего меню
+  .qp-stage {
+    order: 1;
+    position: relative;
+    overflow: visible;
+    padding: 0 0 14px;
+    gap: 10px;
+    background: var(--qp-surface);
+  }
+  .qp-canvas { margin-top: 0; filter: none; }
+  .qp-canvas .canvas-container .lower-canvas { border-radius: 0; }
   // Действия — вертикально слева от ворота, над стрелкой карусели
   .qp-actions {
     position: absolute;
-    left: 8px;
-    top: 10px;
+    left: 6px;
+    top: 6px;
     z-index: 6;
     flex-direction: column;
     gap: 1px;
@@ -541,7 +551,9 @@ app-site-layout { display: block; }
 }
 
 // Карточка с футболкой
-.qp-canvas .canvas-container .lower-canvas { border-radius: 20px; }
+@media (min-width: 761px) {
+  .qp-canvas .canvas-container .lower-canvas { border-radius: 20px; }
+}
 
 
 /* ───── Карусель на футболке (прежний стиль) ───── */
@@ -596,4 +608,9 @@ app-site-layout { display: block; }
   .owl-nav .owl-prev { left: -8px; }
   .owl-nav .owl-next { right: -8px; }
   .owl-nav .disabled { opacity: .3; }
+}
+
+// Телефон: стрелки карусели ниже, чтобы не попадать под панель действий
+@media (max-width: 760px) {
+  .qp-owl .owl-carousel-inner .owl-prev, .qp-owl .owl-carousel-inner .owl-next { margin-top: 32px; }
 }
