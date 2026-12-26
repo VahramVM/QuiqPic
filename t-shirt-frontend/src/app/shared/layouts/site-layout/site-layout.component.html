@@ -5,18 +5,6 @@
 
 <div class="qp" [class.qp-show-order]="panel === 'order'">
 
-    <!-- Телефон: строка с изделием и ценой -->
-    <div class="qp-mbar">
-        <div class="qp-mbar-text">
-            <b>{{ currentProduct?.name || 'Футболка' }}</b>
-            <span>{{ currentBrand?.name || 'Бренд не выбран' }} · {{ orderDatas.productSize }} · {{ colorName(currentColor) }}</span>
-        </div>
-        <button type="button" class="qp-btn qp-btn-primary qp-btn-sm" (click)="checkout()">
-            {{ money(total) }}
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
-        </button>
-    </div>
-
     <!-- Панель инструментов (на телефоне — нижняя навигация) -->
     <nav class="qp-rail" aria-label="Инструменты">
         @for (t of tools; track t.id) {

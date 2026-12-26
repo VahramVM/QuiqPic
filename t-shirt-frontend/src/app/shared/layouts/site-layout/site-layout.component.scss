@@ -76,12 +76,13 @@ app-site-layout { display: block; }
   font-weight: 800;
   box-shadow: 0 10px 24px rgba(91, 61, 245, 0.28);
 }
-.qp-btn-sm { height: 40px; padding: 0 14px; border-radius: 12px; font-weight: 800; }
 
 /* ───── Панель инструментов ───── */
+.qp nav.qp-rail {
+  background: var(--qp-surface); // перебивает сброс фона у nav выше
+}
 .qp-rail {
   grid-area: rail;
-  background: var(--qp-surface);
   border-right: 1px solid var(--qp-line);
   padding: 14px 8px;
   display: flex;
@@ -452,8 +453,6 @@ app-site-layout { display: block; }
 }
 
 /* Строка цены для телефона */
-.qp-mbar { display: none; }
-
 /* ───── Планшет: «Заказ» — отдельная вкладка панели ───── */
 @media (max-width: 1280px) {
   .qp {
@@ -476,22 +475,6 @@ app-site-layout { display: block; }
     display: flex;
     flex-direction: column;
     padding-bottom: 84px;
-  }
-  .qp-mbar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    background: var(--qp-surface);
-    border-bottom: 1px solid var(--qp-line);
-  }
-  .qp-mbar-text {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    b { font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    span { font-size: 12px; color: var(--qp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   }
   .qp-stage { order: 1; overflow: visible; padding: 12px 0 16px; gap: 10px; }
   .qp-actions { order: 0; }
