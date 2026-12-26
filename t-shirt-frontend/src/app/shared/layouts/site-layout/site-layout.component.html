@@ -249,7 +249,7 @@
                     @for (b of productBrands; track b.name; let i = $index) {
                         <button type="button" class="qp-pill" [class.on]="indexBrand === i" [attr.aria-pressed]="indexBrand === i" (click)="selectBrand(b, i)">
                             {{ b.name }}
-                            @if (b.priceExtra) { <small>+{{ money(b.priceExtra) }}</small> }
+                            @if (b.priceExtra) { <small class="qp-price">+{{ money(b.priceExtra) }}</small> }
                         </button>
                     }
                 </div>
@@ -282,7 +282,7 @@
                 <div class="qp-grid4">
                     @for (f of formats; track f.format) {
                         <button type="button" class="qp-pill qp-pill-tall" [class.on]="f.format === currentFormat" [attr.aria-pressed]="f.format === currentFormat" (click)="setFormat(f.format)">
-                            <b>{{ f.format }}</b><small>{{ money(f.formatPrise) }}</small>
+                            <b>{{ f.format }}</b><small class="qp-price">{{ money(f.formatPrise) }}</small>
                         </button>
                     }
                 </div>
@@ -291,7 +291,7 @@
 
         <div class="qp-spacer"></div>
 
-        <div class="qp-sum">
+        <div class="qp-sum qp-price">
             <div><span>{{ currentProduct?.name || 'Футболка' }}{{ currentBrand ? ' · ' + currentBrand.name : '' }}</span><span>{{ money(itemPrice) }}</span></div>
             <div><span>Печать {{ currentFormat }}</span><span>{{ money(printPrice) }}</span></div>
             <div><span>Доставка</span><span>{{ shipping ? money(shipping) : 'бесплатно' }}</span></div>
@@ -302,7 +302,7 @@
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
         </button>
         @if (freeShippingFrom) {
-            <p class="qp-muted qp-small qp-center">Бесплатная доставка от {{ money(freeShippingFrom) }}</p>
+            <p class="qp-muted qp-small qp-center qp-price">Бесплатная доставка от {{ money(freeShippingFrom) }}</p>
         }
     </aside>
 </div>

@@ -371,10 +371,12 @@ export class SiteLayoutComponent implements AfterViewInit {
     this.allColors = true;
     this.indexBrand = null;
     this.orderDatas.productTypeName = p.name;
-    this.orderDatas.productColor = '';
+    this.canvas.props.brandName = '';
+    this.orderDatas.brendName = '';
     this.indexBrandType = i;
     this.setCanvasImage();
     this.productsTypeColor();
+    this.fixColor();
     this.fixSize();
   }
 
@@ -387,6 +389,7 @@ export class SiteLayoutComponent implements AfterViewInit {
     this.productBrandSize();
     this.setCanvasImage();
     this.productsTypeColor();
+    this.fixColor();
     this.fixSize();
   }
 
@@ -399,6 +402,12 @@ export class SiteLayoutComponent implements AfterViewInit {
   pickSize(s: string): void {
     this.orderDatas.productSize = s;
     this.sizeValuePass(s);
+  }
+
+  /** В заказ идёт именно тот цвет, что отмечен на экране; недоступный меняем на первый доступный */
+  private fixColor(): void {
+    const list = this.colorsView;
+    this.pickColor(!list.length || list.includes(this.currentColor) ? this.currentColor : list[0]);
   }
 
   /** Если выбранного размера нет у нового изделия/бренда — берём ближайший доступный */
@@ -430,6 +439,7 @@ export class SiteLayoutComponent implements AfterViewInit {
   /** «Оформить заказ»: сохраняем макет и файл печати и идём на оформление */
   checkout(): void {
     this.canvas.canvas.discardActiveObject().renderAll();
+    this.fixColor();
     this.productOrderDatas();
     this.sendMail();
     this.order.format = this.currentFormat;
@@ -681,6 +691,9 @@ export class SiteLayoutComponent implements AfterViewInit {
         this.firstBackCanvasImage = res[1].type;
         this.dataService.products = res;
         this.orderDatas.productTypeName = this.products[1].name;
+        // показываем ту же футболку, что отмечена в списке
+        this.canvas.props.canvasImage = res[1].type;
+        if (this.canvas.canvas) { this.canvas.setCanvasImage(); }
       }
     );
 

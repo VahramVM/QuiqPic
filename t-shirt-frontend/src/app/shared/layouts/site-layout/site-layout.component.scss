@@ -452,7 +452,11 @@ app-site-layout { display: block; }
   b { font-family: var(--qp-font-display); font-size: 24px; font-weight: 700; }
 }
 
-/* Строка цены для телефона */
+/* На компьютере параметры всегда на главном экране — цены показываем только при оформлении.
+   На планшете и телефоне они остаются во вкладке «Заказ». */
+@media (min-width: 1281px) {
+  .qp .qp-price { display: none; }
+}
 /* ───── Планшет: «Заказ» — отдельная вкладка панели ───── */
 @media (max-width: 1280px) {
   .qp {
