@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewEncapsulation, ViewChild, ElementRef, HostListener, NgModule, OnChanges, SimpleChanges, Input } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewEncapsulation, ViewChild, ElementRef, HostListener, NgModule, OnChanges, SimpleChanges, Input } from '@angular/core';
 import { EditorPicComponent } from '../../../editor-pic/editor-pic.component';
 import { Material } from '../../classes/material.service';
 
@@ -40,7 +40,7 @@ declare const $: any;
 @HostListener('window:load')
 
 
-export class SiteLayoutComponent implements AfterViewInit {
+export class SiteLayoutComponent implements OnDestroy, AfterViewInit {
 
 
   @ViewChild('canvas', { static: true }) canvas: EditorPicComponent;
@@ -329,19 +329,47 @@ export class SiteLayoutComponent implements AfterViewInit {
     return this.COLOR_NAMES[String(hex || '').toLowerCase()] || String(hex || '').toUpperCase();
   }
 
-  /** На телефоне панель лежит под футболкой: подкручиваем к ней, повторное нажатие возвращает к футболке */
+  /** На телефоне панель лежит под футболкой: подкручиваем к ней. Закрывается она после выбора — см. onPanelPick */
   openPanel(id: any): void {
-    const again = this.panel === id;
     this.panel = id;
     if (window.innerWidth > 760) { return; }
     setTimeout(() => {
       const el = document.querySelector(id === 'order' ? '.qp-aside' : '.qp-panel');
       if (!el) { return; }
-      const top = again && window.scrollY > 20 ? 0
-        : window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4;
+      const top = window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4;
       window.scrollTo({ top, behavior: 'smooth' });
     });
   }
+
+  /**
+   * Телефон: выбрали что-то в панели — возвращаемся к футболке.
+   * Не закрываем там, где выбор ещё не сделан: темы галереи, поиск, ползунки, палитра цвета, изгиб текста.
+   */
+  onPanelPick(e: Event): void {
+    if (window.innerWidth > 760) { return; }
+    const el = e.target as HTMLElement;
+    const picked = e.type === 'change'
+      ? el.matches('select, input[type=checkbox], input[type=file]')
+      : !!el.closest('button') && !el.closest('.qp-chip, .qp-seg-text, color-picker');
+    if (picked) { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  }
+
+  @ViewChild('owlBox', { static: true }) owlBox: ElementRef<HTMLElement>;
+  private owlObserver: ResizeObserver;
+
+  /** Ставит карусель так, чтобы центр картинки совпал с центром зоны печати */
+  alignCarousel(): void {
+    const box = this.owlBox?.nativeElement;
+    const zone = document.getElementById('printZone');
+    const img = box?.querySelector<HTMLElement>('.owl-item.center img');
+    if (!zone || !img?.offsetHeight) { return; }
+    // offset* не зависят от анимации масштаба
+    let y = img.offsetHeight / 2;
+    for (let n = img; n && n !== box; n = n.offsetParent as HTMLElement) { y += n.offsetTop; }
+    box.style.top = Math.round(zone.offsetTop + zone.offsetHeight / 2 - y) + 'px';
+  }
+
+  ngOnDestroy(): void { this.owlObserver?.disconnect(); }
 
   pickTheme(name: string): void {
     this.category = name;
@@ -809,6 +837,12 @@ export class SiteLayoutComponent implements AfterViewInit {
     //   }
     // )
 
+
+    // зона меняется вместе с форматом и размером, карусель — когда загрузятся картинки
+    this.owlObserver = new ResizeObserver(() => this.alignCarousel());
+    this.owlObserver.observe(this.owlBox.nativeElement);
+    const zone = document.getElementById('printZone');
+    if (zone) { this.owlObserver.observe(zone); }
 
     this.canvas.setCanvasImage();
     this.linkeBrand = this.productBrands[0]?.linkeBrand || "";

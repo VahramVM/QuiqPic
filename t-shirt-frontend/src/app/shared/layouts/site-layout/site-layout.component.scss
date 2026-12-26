@@ -345,7 +345,8 @@ app-site-layout { display: block; }
   gap: 16px;
   padding: 20px 24px;
 }
-.qp-actions {
+// только панель на сцене: такой же класс есть внутри «Фильтров»
+.qp-stage > .qp-actions {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -372,6 +373,7 @@ app-site-layout { display: block; }
   }
   .qp-danger { color: var(--qp-danger); }
   .qp-actions-text { width: auto; padding: 0 12px; font-size: 13px; font-weight: 700; }
+  .qp-actions-text i { display: none; }
 }
 .qp-actions-sep { width: 1px; height: 24px; background: var(--qp-line); margin: 0 4px; }
 
@@ -491,13 +493,23 @@ app-site-layout { display: block; }
   }
   .qp-canvas { margin-top: 0; filter: none; }
   .qp-canvas .canvas-container .lower-canvas { border-radius: 0; }
-  // Действия — внизу по центру, сразу над нижним меню; уезжают вместе с футболкой
-  .qp-actions {
+  // Действия — вертикально справа внизу, под стрелкой карусели; уезжают вместе с футболкой
+  .qp-stage > .qp-actions {
     order: 1;
+    align-self: flex-end;
+    flex-direction: column;
     position: sticky;
     bottom: calc(84px + env(safe-area-inset-bottom));
     z-index: 6;
+    gap: 1px;
+    // своя высота (5 кнопок + 21px) и промежуток 10px: панель лежит поверх футболки, а не под ней
+    --qp-act-h: min(38px, 9.6vw);
+    margin: calc(-5 * var(--qp-act-h) - 31px) 4px 0 0;
     padding: 4px;
+    button, .qp-actions-text { width: 38px; height: var(--qp-act-h); padding: 0; }
+    .qp-actions-text span { display: none; }
+    .qp-actions-text i { display: block; }
+    .qp-actions-sep { width: 22px; height: 1px; margin: 3px 0; }
   }
   .qp-stage-hint { display: none; }
   .qp-panel, .qp-aside {

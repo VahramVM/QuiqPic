@@ -17,7 +17,7 @@
     </nav>
 
     <!-- Боковая панель выбранного инструмента -->
-    <aside class="qp-panel" [attr.aria-label]="panelTitle">
+    <aside class="qp-panel" [attr.aria-label]="panelTitle" (click)="onPanelPick($event)" (change)="onPanelPick($event)">
         <div class="qp-grip" aria-hidden="true"></div>
 
         @switch (panel) {
@@ -197,7 +197,8 @@
             </button>
             <span class="qp-actions-sep" aria-hidden="true"></span>
             <button type="button" class="qp-danger qp-actions-text" title="Очистить всю футболку" aria-label="Очистить всю футболку" [disabled]="!canvas?.canvasCount" (click)="confirmClear()">
-                Очистить
+                <span>Очистить</span>
+                <i class="material-icons" aria-hidden="true">delete_sweep</i>
             </button>
         </div>
 
@@ -206,8 +207,8 @@
             <app-size-format></app-size-format>
 
             <!-- Карусель принтов прямо на футболке (как раньше): по центру — выбранный, ✓ — положить на футболку -->
-            <div (window:resize)="onResize($event)" class="owlCarousel owl-theme qp-owl" [class.class1]="toggle === true" [style.width.px]="owlWidth">
-                <owl-carousel-o id="myCarousel" #owlElement [options]="customOptions" (translated)="getPassedData($event)">
+            <div (window:resize)="onResize($event)" #owlBox class="owlCarousel owl-theme qp-owl" [class.class1]="toggle === true" [style.width.px]="owlWidth">
+                <owl-carousel-o id="myCarousel" #owlElement [options]="customOptions" (translated)="getPassedData($event); alignCarousel()">
                     @for (image of images; track image.imageSrc) {
                         <ng-template carouselSlide [id]="'slide-' + image.id">
                             <div class="mobileImageLeft">
@@ -236,7 +237,7 @@
     </main>
 
     <!-- Параметры и заказ -->
-    <aside class="qp-aside" aria-label="Параметры и заказ">
+    <aside class="qp-aside" aria-label="Параметры и заказ" (click)="onPanelPick($event)">
         <div>
             <div class="qp-muted qp-small">{{ currentBrand?.name || 'Бренд не выбран' }}</div>
             <h2 class="qp-title">{{ currentProduct?.name || 'Футболка' }}</h2>
