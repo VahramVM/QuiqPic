@@ -372,6 +372,7 @@ app-site-layout { display: block; }
   }
   .qp-danger { color: var(--qp-danger); }
   .qp-actions-text { width: auto; padding: 0 12px; font-size: 13px; font-weight: 700; }
+  .qp-actions-text i { display: none; }
 }
 .qp-actions-sep { width: 1px; height: 24px; background: var(--qp-line); margin: 0 4px; }
 
@@ -480,8 +481,23 @@ app-site-layout { display: block; }
     flex-direction: column;
     padding-bottom: 84px;
   }
-  .qp-stage { order: 1; overflow: visible; padding: 12px 0 16px; gap: 10px; }
-  .qp-actions { order: 0; }
+  .qp-stage { order: 1; position: relative; overflow: visible; padding: 32px 0 16px; gap: 10px; }
+  // Действия — вертикально слева от ворота, над стрелкой карусели
+  .qp-actions {
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    z-index: 6;
+    flex-direction: column;
+    gap: 1px;
+    padding: 4px;
+    button, .qp-actions-text { width: 38px; height: min(38px, 9.6vw); padding: 0; }
+    .qp-actions-text span { display: none; }
+    .qp-actions-text i { display: block; }
+  }
+  .qp-actions-sep { width: 22px; height: 1px; margin: 3px 0; }
+  // стрелка-подсказка у левого края оказалась бы под панелью
+  .qp-canvas img.distance[src*='green-arrow'] { display: none; }
   .qp-panel, .qp-aside {
     order: 2;
     border: none;
