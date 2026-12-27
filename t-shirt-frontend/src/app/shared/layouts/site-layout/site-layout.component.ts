@@ -78,7 +78,7 @@ export class SiteLayoutComponent implements OnDestroy, AfterViewInit {
 
   origin = true;
   shadow = false;
-  shadowText = true;
+  shadowText = false;
   shadowSVG = false;
 
   removeColorValue = 0;

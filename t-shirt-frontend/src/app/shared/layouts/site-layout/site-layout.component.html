@@ -32,10 +32,6 @@
                         </button>
                     }
                 </div>
-                <label class="qp-check">
-                    <input type="checkbox" class="filled-in" [checked]="canvas?.reliefOn" (change)="canvas.reliefOn = !canvas.reliefOn; canvas.canvas.requestRenderAll()">
-                    <span>Принт по рельефу ткани (изгиб и тени)</span>
-                </label>
                 <p class="qp-note">На изделиях с фото на модели цвет футболки меняется прямо на человеке — с тенями и складками ткани.</p>
             }
 
@@ -139,8 +135,8 @@
                     }
                 </div>
                 <label class="qp-check">
-                    <input type="checkbox" class="filled-in" [checked]="shadowText" (change)="shadowText = !shadowText">
-                    <span>Тень у нового текста</span>
+                    <input type="checkbox" class="filled-in" [checked]="shadowText" (change)="shadowText = !shadowText; canvas.textEditor && canvas.setShadowOn(shadowText)">
+                    <span>Тень у текста</span>
                 </label>
             }
 
@@ -163,6 +159,10 @@
                             <span class="qp-label">Прозрачность <b>{{ canvas.props.opacity }}</b></span>
                             <input type="range" [(ngModel)]="canvas.props.opacity" (ngModelChange)="setOpacity()">
                         </label>
+                        <label class="qp-check">
+                            <input type="checkbox" class="filled-in" [checked]="shadow" (change)="shadow = !shadow; canvas.setShadowOn(shadow)">
+                            <span>Тень у фигуры</span>
+                        </label>
                     </div>
                 } @else {
                     <p class="qp-note">Нажмите на фигуру, чтобы добавить её. Выберите фигуру на футболке, чтобы поменять цвет.</p>
@@ -173,8 +173,8 @@
                 <div class="qp-panel-head"><h2>Фильтры</h2></div>
                 <app-photo-filters [editor]="canvas"></app-photo-filters>
                 <label class="qp-check">
-                    <input type="checkbox" class="filled-in" [checked]="shadow" [disabled]="canvas?.canvasCount === 0" (change)="shadow = !shadow">
-                    <span>Тень у картинки</span>
+                    <input type="checkbox" class="filled-in" [checked]="shadow" [disabled]="!canvas?.selected || canvas.textEditor" (change)="shadow = !shadow; canvas.setShadowOn(shadow)">
+                    <span>Тень у выбранной картинки или фигуры</span>
                 </label>
             }
         }
