@@ -333,9 +333,17 @@ export class SiteLayoutComponent implements OnDestroy, AfterViewInit {
   sheetOpen = false;
 
   openPanel(id: any): void {
+    const same = this.panel === id;
     this.panel = id;
     this.sheetOpen = true;
-    document.querySelectorAll('.qp-panel, .qp-aside').forEach((el) => { el.scrollTop = 0; });
+    if (same) { return; } // тот же раздел открываем там, где остановились
+    setTimeout(() => {
+      // на телефоне меню листается вбок: показываем выбранное изделие, остальное — с начала
+      document.querySelectorAll<HTMLElement>('.qp-sheet-body').forEach((el) => {
+        const on = el.querySelector<HTMLElement>('.qp-product.on');
+        el.scrollLeft = on ? on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2 : 0;
+      });
+    });
   }
 
   /**

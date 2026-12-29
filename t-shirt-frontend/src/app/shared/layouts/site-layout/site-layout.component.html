@@ -19,6 +19,7 @@
     <!-- Боковая панель выбранного инструмента -->
     <aside class="qp-panel" [attr.aria-label]="panelTitle" (click)="onPanelPick($event)" (change)="onPanelPick($event)">
         <button type="button" class="qp-grip" aria-label="Закрыть меню" (click)="sheetOpen = false"></button>
+        <div class="qp-sheet-body" [attr.data-panel]="panel">
 
         @switch (panel) {
 
@@ -178,6 +179,7 @@
                 </label>
             }
         }
+        </div>
     </aside>
 
     <!-- Сцена с футболкой -->
@@ -239,7 +241,8 @@
     <!-- Параметры и заказ -->
     <aside class="qp-aside" aria-label="Параметры и заказ" (click)="onPanelPick($event)">
         <button type="button" class="qp-grip" aria-label="Закрыть меню" (click)="sheetOpen = false"></button>
-        <div>
+        <div class="qp-sheet-body" [attr.data-panel]="panel">
+        <div class="qp-order-name">
             <div class="qp-muted qp-small">{{ currentBrand?.name || 'Бренд не выбран' }}</div>
             <h2 class="qp-title">{{ currentProduct?.name || 'Футболка' }}</h2>
         </div>
@@ -306,5 +309,6 @@
         @if (freeShippingFrom) {
             <p class="qp-muted qp-small qp-center qp-price">Бесплатная доставка от {{ money(freeShippingFrom) }}</p>
         }
+        </div>
     </aside>
 </div>
