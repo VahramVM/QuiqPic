@@ -329,20 +329,17 @@ export class SiteLayoutComponent implements OnDestroy, AfterViewInit {
     return this.COLOR_NAMES[String(hex || '').toLowerCase()] || String(hex || '').toUpperCase();
   }
 
-  /** На телефоне панель лежит под футболкой: подкручиваем к ней. Закрывается она после выбора — см. onPanelPick */
+  /** Телефон: меню выезжает снизу поверх футболки, сама футболка не двигается */
+  sheetOpen = false;
+
   openPanel(id: any): void {
     this.panel = id;
-    if (window.innerWidth > 760) { return; }
-    setTimeout(() => {
-      const el = document.querySelector(id === 'order' ? '.qp-aside' : '.qp-panel');
-      if (!el) { return; }
-      const top = window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4;
-      window.scrollTo({ top, behavior: 'smooth' });
-    });
+    this.sheetOpen = true;
+    document.querySelectorAll('.qp-panel, .qp-aside').forEach((el) => { el.scrollTop = 0; });
   }
 
   /**
-   * Телефон: выбрали что-то в панели — возвращаемся к футболке.
+   * Телефон: выбрали что-то в меню — оно закрывается.
    * Не закрываем там, где выбор ещё не сделан: темы галереи, поиск, ползунки, палитра цвета, изгиб текста.
    */
   onPanelPick(e: Event): void {
@@ -351,7 +348,7 @@ export class SiteLayoutComponent implements OnDestroy, AfterViewInit {
     const picked = e.type === 'change'
       ? el.matches('select, input[type=checkbox], input[type=file]')
       : !!el.closest('button') && !el.closest('.qp-chip, .qp-seg-text, color-picker');
-    if (picked) { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    if (picked) { this.sheetOpen = false; }
   }
 
   @ViewChild('owlBox', { static: true }) owlBox: ElementRef<HTMLElement>;

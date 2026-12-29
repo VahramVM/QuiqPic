@@ -3,7 +3,7 @@
 <!-- Служебное поле: старый код галереи пишет сюда адрес выбранной картинки -->
 <div #imagePath class="divv" hidden></div>
 
-<div class="qp" [class.qp-show-order]="panel === 'order'">
+<div class="qp" [class.qp-show-order]="panel === 'order'" [class.qp-sheet-open]="sheetOpen">
 
     <!-- Панель инструментов (на телефоне — нижняя навигация) -->
     <nav class="qp-rail" aria-label="Инструменты">
@@ -18,7 +18,7 @@
 
     <!-- Боковая панель выбранного инструмента -->
     <aside class="qp-panel" [attr.aria-label]="panelTitle" (click)="onPanelPick($event)" (change)="onPanelPick($event)">
-        <div class="qp-grip" aria-hidden="true"></div>
+        <button type="button" class="qp-grip" aria-label="Закрыть меню" (click)="sheetOpen = false"></button>
 
         @switch (panel) {
 
@@ -181,7 +181,7 @@
     </aside>
 
     <!-- Сцена с футболкой -->
-    <main class="qp-stage">
+    <main class="qp-stage" (pointerdown)="sheetOpen = false">
         <div class="qp-actions" role="toolbar" aria-label="Действия с выбранным элементом">
             <button type="button" title="Назад" aria-label="Переместить назад" [disabled]="!canSelectAct" (click)="sendToBack()">
                 <i class="material-icons" aria-hidden="true">flip_to_back</i>
@@ -238,6 +238,7 @@
 
     <!-- Параметры и заказ -->
     <aside class="qp-aside" aria-label="Параметры и заказ" (click)="onPanelPick($event)">
+        <button type="button" class="qp-grip" aria-label="Закрыть меню" (click)="sheetOpen = false"></button>
         <div>
             <div class="qp-muted qp-small">{{ currentBrand?.name || 'Бренд не выбран' }}</div>
             <h2 class="qp-title">{{ currentProduct?.name || 'Футболка' }}</h2>

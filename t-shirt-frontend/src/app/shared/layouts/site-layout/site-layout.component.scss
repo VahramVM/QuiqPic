@@ -480,11 +480,12 @@ app-site-layout { display: block; }
     min-height: calc(100dvh - var(--qp-top-h));
     display: flex;
     flex-direction: column;
-    padding-bottom: 84px;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
   // Футболка занимает всё место от шапки до нижнего меню
   .qp-stage {
     order: 1;
+    flex: 1;
     position: relative;
     overflow: visible;
     padding: 0 0 14px;
@@ -512,17 +513,44 @@ app-site-layout { display: block; }
     .qp-actions-sep { width: 22px; height: 1px; margin: 3px 0; }
   }
   .qp-stage-hint { display: none; }
+  // Меню выезжает снизу поверх футболки: одна высота у всех разделов, содержимое листается внутри
   .qp-panel, .qp-aside {
-    order: 2;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    z-index: 15;
+    height: 212px;
     border: none;
     border-radius: 24px 24px 0 0;
-    box-shadow: 0 -8px 24px rgba(21, 22, 26, 0.08);
-    padding: 8px 16px 20px;
-    overflow: visible;
+    box-shadow: 0 -8px 24px rgba(21, 22, 26, 0.12);
+    padding: 0 16px 16px;
+    gap: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition: transform .25s ease, visibility .25s;
   }
-  .qp-grip { display: block; width: 40px; height: 5px; border-radius: 3px; background: #d5d8de; align-self: center; flex: none; }
+  .qp-sheet-open .qp-panel, .qp-sheet-open .qp-aside { visibility: visible; transform: none; }
+  .qp:not(.qp-sheet-open) .qp-rail-btn.on { background: transparent; color: var(--qp-ink-2); }
+  // название раздела уже подсвечено в нижнем меню — место отдаём содержимому
+  .qp-panel-head, .qp-chips + .qp-note { display: none; }
+  .qp .qp-grip {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    flex: none;
+    height: 24px;
+    margin: 0 -16px -8px;
+    padding: 0;
+    border: none;
+    background: var(--qp-surface);
+    &::before { content: ''; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 3px; background: #d5d8de; }
+  }
   .qp-aside { display: none; }
-  .qp-show-order .qp-aside { display: flex; padding-top: 20px; }
+  .qp-show-order .qp-aside { display: flex; }
   .qp-show-order .qp-panel { display: none; }
   .qp-art { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .qp-chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; }
